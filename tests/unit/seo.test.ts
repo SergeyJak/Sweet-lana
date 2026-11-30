@@ -29,13 +29,14 @@ describe('organic search visibility', () => {
     expect(config.sitemap).toBe('https://lanasweet.heysmart.lv/sitemap.xml')
     expect(metadata.robots).toEqual({ index: true, follow: true })
   })
-  it('includes home, both studios and device pages in all languages, without unfinished gallery URLs', () => {
+  it('includes home, both studios, certificates and device pages in all languages, without unfinished gallery URLs', () => {
     const urls = sitemap().map(item => item.url)
-    expect(urls).toHaveLength(3 * (3 + DEVICES.length))
+    expect(urls).toHaveLength(3 * (4 + DEVICES.length))
     for (const locale of ['lv', 'ru', 'en']) {
       expect(urls).toContain(`https://lanasweet.heysmart.lv/${locale}`)
       expect(urls).toContain(`https://lanasweet.heysmart.lv/${locale}/cabinet/imanta`)
       expect(urls).toContain(`https://lanasweet.heysmart.lv/${locale}/cabinet/center`)
+      expect(urls).toContain(`https://lanasweet.heysmart.lv/${locale}/certificates`)
       for (const device of DEVICES) {
         expect(urls).toContain(`https://lanasweet.heysmart.lv/${locale}/cabinet/center/device/${device.slug}`)
       }

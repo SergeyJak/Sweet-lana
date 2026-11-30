@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next'
+import { CERTIFICATES } from '@/content/certificates'
 import { BUSINESS } from '@/lib/business'
 import { LOCALES } from '@/lib/i18n'
 
 const base = BUSINESS.siteUrl.replace(/\/$/, '')
 import { DEVICES } from '@/content/devices'
 
-const paths = ['', '/cabinet/imanta', '/cabinet/center', ...DEVICES.map(d => `/cabinet/center/device/${d.slug}`)]
+const paths = ['', '/cabinet/imanta', '/cabinet/center', ...(CERTIFICATES.length ? ['/certificates'] : []), ...DEVICES.map(d => `/cabinet/center/device/${d.slug}`)]
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap(path =>
