@@ -1,12 +1,11 @@
-export interface Certificate {
+export type Certificate = {
   id: string
   group: 'primary' | 'additional'
   image: string
   preview: string
   title: { ru: string; lv: string; en: string }
   institution: string
-  year: string
-}
+} & ({ year: string; validUntil?: never } | { validUntil: string; year?: never })
 
 export const CERTIFICATES: Certificate[] = [
   {
@@ -42,10 +41,10 @@ export const CERTIFICATES: Certificate[] = [
     preview: '/certificates/03-cosmetician-certificate-preview.webp',
     title: {
       ru: 'Сертификат медицинского специалиста по специальности «косметик»',
-      lv: 'Ārstniecības personas sertifikāts kosmetiķa specialitātē',
+      lv: 'Ārstniecības personas sertifikāts kosmētiķa specialitātē',
       en: 'Health care practitioner certificate in cosmetology',
     },
     institution: 'Latvijas Ārstniecības Personu profesionālo organizāciju savienība',
-    year: '2023',
+    validUntil: '21.03.2028',
   },
 ]
