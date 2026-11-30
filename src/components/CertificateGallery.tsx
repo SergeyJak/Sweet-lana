@@ -45,22 +45,22 @@ export default function CertificateGallery({ certificates, locale }: { certifica
           const items = certificates.filter(item => item.group === group)
 
           return (
-            <section key={group} aria-labelledby={`certificates-${group}`}>
+            <section key={group} aria-labelledby={`certificates-${group}`} className={group === 'additional' ? 'border-t border-[#efdae3] pt-10' : undefined}>
               <h2 id={`certificates-${group}`} className="font-serif text-3xl !text-[#241e20]">
                 {copy[group]}
               </h2>
               {items.length ? (
                 <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map(item => (
-                    <article key={item.id} className="overflow-hidden rounded-[1.5rem] border border-[#efdae3] bg-white shadow-sm">
+                    <article key={item.id} className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#efdae3] bg-white shadow-sm">
                       <button type="button" aria-label={item.title[locale]} aria-haspopup="dialog" onClick={() => setSelected(item)}
                         className="block w-full cursor-zoom-in bg-[#faf5f6] focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-[#88556a]">
                         <img src={item.preview} alt="" loading="lazy" className="aspect-[4/3] w-full object-contain p-3" />
                       </button>
-                      <div className="border-t border-[#f0dce4] p-5">
+                      <div className="flex flex-1 flex-col border-t border-[#f0dce4] p-5">
                         <h3 className="font-serif text-xl !text-[#241e20]">{item.title[locale]}</h3>
                         <p className="mt-2 text-sm text-[#63545d]">{item.institution}</p>
-                        <p className="mt-1 text-sm text-[#63545d]">{item.validUntil ? `${copy.validUntil} ${item.validUntil}` : item.year}</p>
+                        <p className="mt-auto pt-1 text-sm text-[#63545d]">{item.validUntil ? `${copy.validUntil} ${item.validUntil}` : (item.completedOn ?? item.year)}</p>
                       </div>
                     </article>
                   ))}
