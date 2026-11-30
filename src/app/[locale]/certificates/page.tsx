@@ -50,13 +50,13 @@ export default async function CertificatesPage({ params }: { params: Promise<{ l
             <p className="mt-5 max-w-2xl text-base leading-8 text-[#574952]">{t.intro}</p>
           </div>
         </div>
-        <section className="mt-9 rounded-[2rem] border border-[#efd9e2] bg-white/95 p-6 sm:p-10">
+        <div className="mt-9 rounded-[2rem] border border-[#efd9e2] bg-white/95 p-6 sm:p-10">
           {CERTIFICATES.length ? <CertificateGallery certificates={CERTIFICATES} locale={locale} /> :
             <div className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
               <p className="max-w-lg text-base leading-7 text-[#665760]">{t.empty}</p>
               <a href={`/${locale}`} className="mt-2 rounded-full border border-[#e7cbd5] px-5 py-3 text-sm font-semibold text-[#241e20]">{t.home} ↗</a>
             </div>}
-        </section>
+        </div>
       </main>
     </div>
   )
