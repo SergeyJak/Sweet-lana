@@ -11,18 +11,21 @@ const labels = {
     additional: 'Дополнительное образование и профессиональное развитие',
     empty: 'Здесь будут опубликованы сертификаты о дополнительном обучении.',
     close: 'Закрыть',
+    validUntil: 'Действителен до',
   },
   lv: {
     primary: 'Pamatizglītība un profesionālā kvalifikācija',
     additional: 'Papildu izglītība un profesionālā pilnveide',
     empty: 'Šeit tiks publicēti papildu mācību sertifikāti.',
     close: 'Aizvērt',
+    validUntil: 'Derīgs līdz',
   },
   en: {
     primary: 'Education and professional qualifications',
     additional: 'Further education and professional development',
     empty: 'Certificates from further training will be published here.',
     close: 'Close',
+    validUntil: 'Valid until',
   },
 } as const
 
@@ -57,7 +60,7 @@ export default function CertificateGallery({ certificates, locale }: { certifica
                       <div className="border-t border-[#f0dce4] p-5">
                         <h3 className="font-serif text-xl !text-[#241e20]">{item.title[locale]}</h3>
                         <p className="mt-2 text-sm text-[#63545d]">{item.institution}</p>
-                        <p className="mt-1 text-sm text-[#63545d]">{item.year}</p>
+                        <p className="mt-1 text-sm text-[#63545d]">{item.validUntil ? `${copy.validUntil} ${item.validUntil}` : item.year}</p>
                       </div>
                     </article>
                   ))}
