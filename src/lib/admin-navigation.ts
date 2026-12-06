@@ -1,6 +1,6 @@
 export const sections=[
  {id:'overview',label:'Обзор',description:'Посещаемость и динамика сайта',ready:true},
- {id:'booking',label:'Онлайн-запись',description:'Календарь, график работы и записи клиентов',ready:false},
+ {id:'booking',label:'Онлайн-запись',description:'Календарь, график работы и записи клиентов',ready:true},
  {id:'procedures',label:'Процедуры',description:'Услуги, описания, длительность и цены по кабинетам',ready:false},
  {id:'content',label:'Содержание сайта',description:'Тексты и SEO на LV, RU, EN',ready:false},
  {id:'photos',label:'Фотографии',description:'Галереи, фото до и после, документы',ready:false},

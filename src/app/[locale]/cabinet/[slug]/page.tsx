@@ -1,3 +1,4 @@
+import CabinetBookingBar from '@/components/CabinetBookingBar'
 import SiteHeader from '@/components/SiteHeader'
 import BeforeAfterSlider from '@/components/BeforeAfterSlider'
 import { notFound } from 'next/navigation'
@@ -133,10 +134,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
           <a href={`/${locale}/cabinet/${slug === 'imanta' ? 'center' : 'imanta'}`} className={`rounded-full border px-6 py-3 text-sm font-semibold ${isCenter ? "border-[#d9c4b1] bg-[#fffaf3] text-[#5d4336]" : "border-[#e7cbd5] bg-white/90 text-[#241e20]"}`}>{slug === 'imanta' ? t.center.title : t.imanta.title} ↗</a>
         </div>
       </main>
-      <nav aria-label="WhatsApp and Instagram" className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-3 border-t p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:inset-x-auto md:bottom-6 md:right-6 md:flex md:flex-col md:rounded-2xl md:border ${isCenter ? "border-[#dac9b8] bg-[#fffaf4]/95" : "border-[#e7cbd5] bg-white/95"}`}>
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#241e20] px-6 py-3 text-center text-sm font-semibold text-white">WhatsApp</a>
-        <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className={`rounded-full border px-6 py-3 text-center text-sm font-semibold ${isCenter ? "border-[#c9a994] bg-[#f1dfd1] text-[#553b30]" : "border-[#d9a3b7] bg-[#fceef4] text-[#241e20]"}`}>Instagram</a>
-      </nav>
+      <CabinetBookingBar locale={locale} cabinet={slug} whatsapp={whatsapp} />
     </div>
   )
 }

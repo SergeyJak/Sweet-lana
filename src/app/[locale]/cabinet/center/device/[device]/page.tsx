@@ -1,3 +1,4 @@
+import CabinetBookingBar from '@/components/CabinetBookingBar'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import SiteHeader from '@/components/SiteHeader'
@@ -104,10 +105,7 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
           </div>
         </section>
       </main>
-      <nav aria-label="WhatsApp and Instagram" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-3 border-t border-[#dac9b8] bg-[#fffaf4]/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:inset-x-auto md:bottom-6 md:right-6 md:flex md:flex-col md:rounded-2xl md:border">
-        <a href={buildWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#241e20] px-6 py-3 text-center text-sm font-semibold text-white">WhatsApp</a>
-        <a href={BUSINESS.instagram} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#c9a994] bg-[#f1dfd1] px-6 py-3 text-center text-sm font-semibold text-[#553b30]">Instagram</a>
-      </nav>
+      <CabinetBookingBar locale={locale} cabinet="center" whatsapp={buildWhatsAppUrl(message)} />
     </div>
   )
 }
