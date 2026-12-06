@@ -1,3 +1,6 @@
+import { createHash, timingSafeEqual } from 'node:crypto'
+import { allowedOrigin, boundedJson } from '@/lib/admin-request'
+import { takeLoginAttempt } from '@/lib/login-throttle'
 import { isAdminEnabled } from '@/lib/features'
 import { NextRequest, NextResponse } from 'next/server'
 import {
@@ -19,13 +22,17 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const body = await request.json().catch(() => null)
+  if ((process.env.NODE_ENV === 'production' || request.headers.has('origin')) && !allowedOrigin(request)) return new Response(null, { status: 403 })
+  try { if (!takeLoginAttempt()) return new Response(null, { status: 429, headers: { 'Retry-After': '300' } }) }
+  catch { return new Response(null, { status: 503 }) }
+  const body = await boundedJson(request).catch(() => null) as { username?: unknown; password?: unknown } | null
+  const equal = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest())
   const username = typeof body?.username === 'string' ? body.username : ''
   const password = typeof body?.password === 'string' ? body.password : ''
 
   if (
-    username !== configuredUsername ||
-    password !== configuredPassword
+    !equal(username, configuredUsername) ||
+    !equal(password, configuredPassword)
   ) {
     return NextResponse.json(
       { error: 'Nepareizs lietotājvārds vai parole.' },

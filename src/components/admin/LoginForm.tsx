@@ -91,7 +91,7 @@ export default function LoginForm({
       const params = new URLSearchParams(window.location.search)
       const requested = params.get('next')
       const next =
-        requested && requested.startsWith('/') && !requested.startsWith('//')
+        requested && (requested === '/admin' || /^\/admin\?[a-zA-Z0-9_=&%-]+$/.test(requested))
           ? requested
           : '/admin'
 
