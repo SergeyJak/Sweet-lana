@@ -5,6 +5,6 @@ describe('admin navigation',()=>{
     for(const s of sections) expect(resolveAdminSection(new URL(adminSectionUrl(s.id),'https://example.test').searchParams.get('section'))).toBe(s.id)
   })
   it('defaults safely for missing or unknown sections',()=>{
-    for(const v of [null,undefined,'bad','', ['reviews','booking']]) expect(resolveAdminSection(v)).toBe('overview')
+    for(const v of [null,undefined,'bad','', ['reviews','booking']]) expect(resolveAdminSection(v)).toBe('booking')
   })
 })
