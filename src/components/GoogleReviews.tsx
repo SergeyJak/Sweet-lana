@@ -1,40 +1,79 @@
+'use client'
+import { useEffect, useState, type FormEvent } from 'react'
 import { GOOGLE_REVIEW_COPY, GOOGLE_REVIEW_EXCERPTS } from '@/content/site'
 import { BUSINESS } from '@/lib/business'
+import type { PublicReview } from '@/lib/review-input'
 type Locale = 'ru' | 'lv' | 'en'
-
+const copy = {
+  ru: { eyebrow: 'Отзывы', intro: 'Ваши впечатления и личный опыт.', write: 'Оставить отзыв', more: 'Ещё отзывы', less: 'Свернуть', name: 'Имя или псевдоним', rating: 'Ваша оценка', review: 'Ваш отзыв', consent: 'Согласен(-на) на публикацию имени и текста отзыва. Не указывайте личные или медицинские данные.', send: 'Отправить отзыв', sending: 'Отправляем…', success: 'Спасибо! Отзыв отправлен на модерацию.', error: 'Не удалось отправить. Попробуйте позже.', limited: 'Слишком много запросов. Попробуйте позже.', cancel: 'Закрыть', site: 'Отзыв на сайте', google: 'Оставить отзыв в Google' },
+  lv: { eyebrow: 'Atsauksmes', intro: 'Jūsu iespaidi un personīgā pieredze.', write: 'Atstāt atsauksmi', more: 'Vairāk atsauksmju', less: 'Rādīt mazāk', name: 'Vārds vai pseidonīms', rating: 'Jūsu vērtējums', review: 'Jūsu atsauksme', consent: 'Piekrītu vārda un atsauksmes publicēšanai. Lūdzu, nenorādiet personas vai medicīniskos datus.', send: 'Nosūtīt atsauksmi', sending: 'Nosūta…', success: 'Paldies! Atsauksme nosūtīta pārskatīšanai.', error: 'Neizdevās nosūtīt. Mēģiniet vēlāk.', limited: 'Pārāk daudz pieprasījumu. Mēģiniet vēlāk.', cancel: 'Aizvērt', site: 'Atsauksme vietnē', google: 'Atstāt atsauksmi Google' },
+  en: { eyebrow: 'Reviews', intro: 'Your impressions and personal experiences.', write: 'Leave a review', more: 'More reviews', less: 'Show fewer', name: 'Name or nickname', rating: 'Your rating', review: 'Your review', consent: 'I agree to publication of my name and review. Please do not include personal or medical details.', send: 'Submit review', sending: 'Submitting…', success: 'Thank you! Your review has been submitted for moderation.', error: 'Could not submit. Please try again later.', limited: 'Too many requests. Please try again later.', cancel: 'Close', site: 'Website review', google: 'Leave a Google review' },
+} as const
+const inputClass = 'w-full rounded-2xl border border-[#dfbdcd] bg-white px-4 py-3 text-[#241e20] focus:outline-none focus:ring-2 focus:ring-[#ad6987]'
+const buttonClass = 'inline-flex items-center justify-center rounded-full border border-[#dfbdcd] bg-white px-5 py-3 text-sm font-semibold text-[#33232b] hover:bg-[#fbeef3]'
 export default function GoogleReviews({ locale }: { locale: Locale }) {
-  const t = GOOGLE_REVIEW_COPY[locale]
-  return (
-    <section id="reviews" aria-labelledby="google-reviews-heading" className="relative z-10 mx-auto max-w-7xl px-5 pb-12 md:px-10 md:pb-20">
-      <div className="rounded-[2rem] border border-[#f0dce4] bg-white/95 p-6 shadow-sm backdrop-blur-sm sm:p-9">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#a05e78]">{t.location}</p>
-            <h2 id="google-reviews-heading" className="font-serif text-4xl !text-[#241e20] sm:text-5xl">{t.title}</h2>
-            <p className="mt-4 text-sm leading-6 text-[#594c53]">{t.description}</p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 rounded-2xl bg-[#fff4f8] px-5 py-3">
-            <span className="text-3xl font-bold text-[#241e20]">5,0</span>
-            <span className="text-[#ad6987]" aria-label="5 stars">★★★★★</span>
-            <span className="text-xs text-[#61535a]">30 Google</span>
-          </div>
-        </div>
-        <div className="mt-7 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
-          {GOOGLE_REVIEW_EXCERPTS.map((item, index) => (
-            <figure key={index} className="flex min-h-44 w-[min(82vw,310px)] shrink-0 snap-start flex-col rounded-2xl border border-[#e9e3e5] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] sm:w-auto">
-              <div className="flex items-center gap-3">
-                <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f4f0f2] text-lg font-bold text-[#4285f4]">G</div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#30262b]">Google Maps</p>
-                  <p className="text-xs text-[#786f73]">{t.source} · {item.lang}</p>
-                </div>
-              </div>
-              <blockquote className="mt-5 flex-1 text-base leading-7 text-[#30262b]">{item.quote}</blockquote>
-            </figure>
-          ))}
-        </div>
-        <a href={BUSINESS.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex rounded-full border border-[#dfbdcd] px-5 py-3 text-sm font-medium text-[#33232b] hover:bg-[#fbeef3]">{t.all} ↗</a>
+  const t = GOOGLE_REVIEW_COPY[locale], c = copy[locale]
+  const translated = { ru: 'Переведено Google с латышского', lv: 'Google tulkojums no latviešu valodas', en: 'Translated from Latvian by Google' }[locale]
+  const [reviews, setReviews] = useState<PublicReview[]>([])
+  const [google, setGoogle] = useState(GOOGLE_REVIEW_EXCERPTS)
+  const [enabled, setEnabled] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [rating, setRating] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  useEffect(() => {
+    let active = true
+    fetch('/api/reviews', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(data => {
+      if (active && data) { setReviews(data.reviews); if (Array.isArray(data.googleReviews)) setGoogle(data.googleReviews); setEnabled(data.enabled === true) }
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
+  const all = [...reviews.map(r => ({ id: r.id, quote: r.text, name: r.name, lang: r.locale.toUpperCase(), rating: r.rating, source: c.site })), ...google.map(r => ({ id: 'google-' + r.name, quote: r.quote, name: r.name, lang: r.lang, rating: r.rating, source: r.originalLang ? t.source + ' · ' + translated : t.source }))]
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (busy) return
+    const form = e.currentTarget, data = new FormData(form)
+    if (!rating) { setStatus(c.rating); return }
+    setBusy(true); setStatus('')
+    try {
+      const res = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: data.get('name'), text: data.get('text'), rating, locale, consent: data.get('consent') === 'on', website: data.get('website') }) })
+      if (!res.ok) { setStatus(res.status === 429 ? c.limited : c.error); return }
+      form.reset(); setRating(0); setOpen(false); setStatus(c.success)
+    } catch { setStatus(c.error) } finally { setBusy(false) }
+  }
+  return <section id="reviews" aria-labelledby="google-reviews-heading" className="relative z-10 mx-auto max-w-7xl px-5 pb-12 md:px-10 md:pb-20">
+    <div className="rounded-[2rem] border border-[#f0dce4] bg-white/95 p-5 shadow-sm backdrop-blur-sm sm:p-9">
+      <div className="mx-auto mb-8 max-w-2xl text-center">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#a05e78]">{c.eyebrow}</p>
+        <h2 id="google-reviews-heading" className="font-serif text-4xl !text-[#241e20] sm:text-5xl">{t.title}</h2>
+        <div aria-hidden="true" className="mx-auto mt-5 h-px w-14 bg-[#ad6987]" />
+        <p className="mt-4 text-sm leading-6 text-[#594c53]">{c.intro}</p>
       </div>
-    </section>
-  )
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {all.slice(0, expanded ? all.length : 3).map(item => <figure key={item.id} className="flex min-w-0 flex-col rounded-[1.65rem] border border-[#ead6de] bg-[#faf3f6] p-6 sm:p-7">
+          <span aria-hidden="true" className="mb-2 select-none font-serif text-6xl leading-none text-[#d9b8c6]">“</span>
+          <blockquote lang={item.lang.toLowerCase()} className="flex-1 whitespace-pre-wrap break-words text-base italic leading-8 text-[#4f4148]">{item.quote}</blockquote>
+          <figcaption className="mt-5 flex flex-wrap items-end justify-between gap-2">
+            <div className="min-w-0 break-words"><p className="font-semibold text-[#33232b]">{item.name}</p><p className="mt-1 text-xs text-[#78636d]">{item.source} · {item.lang}</p></div>
+            {item.rating !== null && <span className="whitespace-nowrap tracking-wider text-[#95617a]" aria-label={item.rating + '/5'}>{'★'.repeat(item.rating)}{'☆'.repeat(5 - item.rating)}</span>}
+          </figcaption>
+        </figure>)}
+      </div>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {all.length > 3 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className={buttonClass}>{expanded ? c.less : c.more}</button>}
+        {enabled ? <button type="button" aria-expanded={open} aria-controls="review-form" onClick={() => { setOpen(!open); setStatus('') }} className="rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white hover:bg-[#7e5267]">{open ? c.cancel : c.write}</button> : <a className="rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white hover:bg-[#7e5267]" href="https://search.google.com/local/writereview?placeid=ChIJS-9SPebF7kYR7-LRQgp4ifY" target="_blank" rel="noopener noreferrer">{c.google} ↗</a>}
+        <a href={BUSINESS.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className={buttonClass}>{t.all} ↗</a>
+      </div>
+      {open && enabled && <form id="review-form" onSubmit={submit} className="mx-auto mt-6 max-w-xl space-y-4 rounded-[1.65rem] border border-[#ead6de] bg-[#faf3f6] p-5 sm:p-7">
+        <label className="block text-sm font-medium">{c.name}<input name="name" required maxLength={60} className={'mt-2 ' + inputClass} /></label>
+        <fieldset><legend className="text-sm font-medium">{c.rating}</legend><div className="mt-2 flex gap-1">{[1,2,3,4,5].map(n => <label key={n} className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-3xl text-[#95617a] focus-within:ring-2 focus-within:ring-[#ad6987]"><input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} required className="sr-only" aria-label={n + '/5'} /><span aria-hidden="true">{n <= rating ? '★' : '☆'}</span></label>)}</div></fieldset>
+        <label className="block text-sm font-medium">{c.review}<textarea name="text" required minLength={10} maxLength={1500} rows={5} className={'mt-2 ' + inputClass} /></label>
+        <div hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
+        <label className="flex items-start gap-3 text-sm leading-6"><input name="consent" type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-[#95617a]" />{c.consent}</label>
+        <button type="submit" disabled={busy} className="w-full rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? c.sending : c.send}</button>
+      </form>}
+      <p role="status" className="mt-3 text-center text-sm text-[#594c53]">{status}</p>
+    </div>
+  </section>
 }

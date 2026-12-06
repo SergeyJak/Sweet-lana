@@ -43,3 +43,7 @@
 5. Связать функцию с новым интерфейсом и добавить её браузерный сценарий. Для CMS отдельно подключить сохранённый контент к Hero/SEO.
 
 Не включать все флаги ради сборки: сайт и CI работают без внешних сервисов. Сохранённые unit-тесты включают нужную функцию внутри теста и подменяют внешние вызовы.
+
+## Client reviews
+
+Google review excerpts are transcribed from the supplied screenshots, with displayed names and verified individual ratings. Truncated text is not invented. The site has a static fallback and seeds the same Google excerpts into the persistent SQLite database. Native submissions use the same SQLite file with separate tables; only published records are shown. On Railway attach a dedicated volume at `/data`, configure `REVIEWS_DATA_DIR=/data` and `ENABLE_CLIENT_REVIEWS=true`. No separate database service is necessary for reviews. Keep one replica with this local database. Back up the volume before storage changes. Public submissions additionally require `ENABLE_ADMIN=true` and secure admin credentials, and login protection must be ready before enabling admin. Until then the review CTA links to Google. The admin Reviews tab moderates native submissions; never reject solely because of rating. The site uses bounded input, consent, a honeypot, duplicate prevention and a transactional hourly quota. Native reviews retain their original language. Existing homepage prerendering is preserved. Verify volume persistence and moderation before enabling the native form. Other dormant CMS features still use their own existing storage configuration.

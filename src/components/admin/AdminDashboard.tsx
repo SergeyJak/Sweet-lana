@@ -3,9 +3,10 @@
 import { FormEvent, useEffect, useState } from 'react'
 import GalleryAdmin from '@/components/admin/GalleryAdmin'
 import CategoriesAdmin from '@/components/admin/CategoriesAdmin'
+import ReviewsAdmin from '@/components/admin/ReviewsAdmin'
 
 type Locale = 'lv' | 'ru' | 'en'
-type AdminSection = 'content' | 'categories' | 'gallery'
+type AdminSection = 'content' | 'categories' | 'gallery' | 'reviews'
 
 type FormState = {
   heroTitle: string
@@ -38,6 +39,7 @@ const sections: Array<{
   { id: 'content', label: 'Content', description: 'Hero & SEO' },
   { id: 'categories', label: 'Categories', description: 'Gallery groups' },
   { id: 'gallery', label: 'Gallery', description: 'Before / After' },
+  { id: 'reviews', label: 'Reviews', description: 'Client review moderation' },
 ]
 
 export default function AdminPage() {
@@ -414,6 +416,8 @@ export default function AdminPage() {
           </section>
         ) : section === 'categories' ? (
           <CategoriesAdmin locale={locale} />
+        ) : section === 'reviews' ? (
+          <ReviewsAdmin />
         ) : (
           <GalleryAdmin locale={locale} />
         )}
