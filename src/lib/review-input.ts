@@ -2,6 +2,9 @@ import type { Locale } from '@/lib/i18n'
 
 export type ReviewInput = { name: string; text: string; rating: number; locale: Locale }
 export type PublicReview = ReviewInput & { id: string }
+export type ReviewSource = 'google' | 'site'
+export type ReviewStatus = 'pending' | 'published' | 'rejected'
+export type ModerationReview = PublicReview & { source: ReviewSource; status: ReviewStatus; originalLang?: 'LV' }
 export function parseReview(value: unknown): ReviewInput | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, unknown>

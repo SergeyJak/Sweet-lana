@@ -1,6 +1,6 @@
 'use client'
-import { useEffect, useState, type FormEvent } from 'react'
-import { GOOGLE_REVIEW_COPY, GOOGLE_REVIEW_EXCERPTS } from '@/content/site'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { GOOGLE_REVIEW_COPY, type GoogleReviewExcerpt } from '@/content/site'
 import { BUSINESS } from '@/lib/business'
 import type { PublicReview } from '@/lib/review-input'
 type Locale = 'ru' | 'lv' | 'en'
@@ -15,10 +15,13 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
   const t = GOOGLE_REVIEW_COPY[locale], c = copy[locale]
   const translated = { ru: 'Переведено Google с латышского', lv: 'Google tulkojums no latviešu valodas', en: 'Translated from Latvian by Google' }[locale]
   const [reviews, setReviews] = useState<PublicReview[]>([])
-  const [google, setGoogle] = useState(GOOGLE_REVIEW_EXCERPTS)
+  const [google, setGoogle] = useState<GoogleReviewExcerpt[]>([])
   const [enabled, setEnabled] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  const [sent, setSent] = useState(false)
   const [rating, setRating] = useState(0)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
@@ -29,6 +32,17 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
     }).catch(() => {})
     return () => { active = false }
   }, [])
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [open])
+  function showForm() {
+    if (!dialog.current || dialog.current.open) return
+    setSent(false); setStatus(''); dialog.current.showModal(); setOpen(true)
+  }
+  function closeForm() { if (!busy) dialog.current?.close() }
   const all = [...reviews.map(r => ({ id: r.id, quote: r.text, name: r.name, lang: r.locale.toUpperCase(), rating: r.rating, source: c.site })), ...google.map(r => ({ id: 'google-' + r.name, quote: r.quote, name: r.name, lang: r.lang, rating: r.rating, source: r.originalLang ? t.source + ' · ' + translated : t.source }))]
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -39,7 +53,7 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
     try {
       const res = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: data.get('name'), text: data.get('text'), rating, locale, consent: data.get('consent') === 'on', website: data.get('website') }) })
       if (!res.ok) { setStatus(res.status === 429 ? c.limited : c.error); return }
-      form.reset(); setRating(0); setOpen(false); setStatus(c.success)
+      form.reset(); setRating(0); setSent(true); setStatus(c.success)
     } catch { setStatus(c.error) } finally { setBusy(false) }
   }
   return <section id="reviews" aria-labelledby="google-reviews-heading" className="relative z-10 mx-auto max-w-7xl px-5 pb-12 md:px-10 md:pb-20">
@@ -62,18 +76,26 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {all.length > 3 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className={buttonClass}>{expanded ? c.less : c.more}</button>}
-        {enabled ? <button type="button" aria-expanded={open} aria-controls="review-form" onClick={() => { setOpen(!open); setStatus('') }} className="rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white hover:bg-[#7e5267]">{open ? c.cancel : c.write}</button> : <a className="rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white hover:bg-[#7e5267]" href="https://search.google.com/local/writereview?placeid=ChIJS-9SPebF7kYR7-LRQgp4ifY" target="_blank" rel="noopener noreferrer">{c.google} ↗</a>}
+        {enabled ? <button type="button" ref={trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls="review-dialog" onClick={showForm} className="rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white hover:bg-[#7e5267]">{c.write}</button> : <a className="rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white hover:bg-[#7e5267]" href="https://search.google.com/local/writereview?placeid=ChIJS-9SPebF7kYR7-LRQgp4ifY" target="_blank" rel="noopener noreferrer">{c.google} ↗</a>}
         <a href={BUSINESS.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className={buttonClass}>{t.all} ↗</a>
       </div>
-      {open && enabled && <form id="review-form" onSubmit={submit} className="mx-auto mt-6 max-w-xl space-y-4 rounded-[1.65rem] border border-[#ead6de] bg-[#faf3f6] p-5 sm:p-7">
+      {enabled && <dialog ref={dialog} id="review-dialog" aria-labelledby="review-dialog-title" onCancel={e=>{if(busy)e.preventDefault()}} onClose={()=>{setOpen(false);trigger.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)closeForm()}} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-screen max-w-none overflow-y-auto overscroll-contain bg-transparent p-3 text-[#241e20] backdrop:bg-black/50 sm:p-6">
+        <div className="relative mx-auto my-2 max-w-lg rounded-[1.65rem] border border-[#ead6de] bg-white p-4 shadow-xl sm:my-8 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 id="review-dialog-title" className="font-serif text-2xl !text-[#241e20]">{c.write}</h2>
+            <button type="button" aria-label={c.cancel} autoFocus disabled={busy} onClick={closeForm} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#dfbdcd] text-2xl">×</button>
+          </div>
+          {sent ? <div className="space-y-4"><p role="status" className="text-sm leading-6">{c.success}</p><button type="button" onClick={closeForm} className={buttonClass}>{c.cancel}</button></div> : <form id="review-form" onSubmit={submit} className="space-y-4">
         <label className="block text-sm font-medium">{c.name}<input name="name" required maxLength={60} className={'mt-2 ' + inputClass} /></label>
         <fieldset><legend className="text-sm font-medium">{c.rating}</legend><div className="mt-2 flex gap-1">{[1,2,3,4,5].map(n => <label key={n} className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-3xl text-[#95617a] focus-within:ring-2 focus-within:ring-[#ad6987]"><input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} required className="sr-only" aria-label={n + '/5'} /><span aria-hidden="true">{n <= rating ? '★' : '☆'}</span></label>)}</div></fieldset>
-        <label className="block text-sm font-medium">{c.review}<textarea name="text" required minLength={10} maxLength={1500} rows={5} className={'mt-2 ' + inputClass} /></label>
+        <label className="block text-sm font-medium">{c.review}<textarea name="text" required minLength={10} maxLength={1500} rows={4} className={'mt-2 ' + inputClass} /></label>
         <div hidden><input name="website" tabIndex={-1} autoComplete="off" /></div>
         <label className="flex items-start gap-3 text-sm leading-6"><input name="consent" type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-[#95617a]" />{c.consent}</label>
         <button type="submit" disabled={busy} className="w-full rounded-full bg-[#241e20] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? c.sending : c.send}</button>
+        {status && <p role="alert" className="text-sm leading-6 text-red-700">{status}</p>}
       </form>}
-      <p role="status" className="mt-3 text-center text-sm text-[#594c53]">{status}</p>
+        </div>
+      </dialog>}
     </div>
   </section>
 }
