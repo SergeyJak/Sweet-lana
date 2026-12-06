@@ -43,3 +43,7 @@
 5. Связать функцию с новым интерфейсом и добавить её браузерный сценарий. Для CMS отдельно подключить сохранённый контент к Hero/SEO.
 
 Не включать все флаги ради сборки: сайт и CI работают без внешних сервисов. Сохранённые unit-тесты включают нужную функцию внутри теста и подменяют внешние вызовы.
+
+## Client reviews
+
+The homepage always shows the existing Google excerpts, without inferred individual names or ratings. The review button links to Google's review form until the native review workflow is available. To enable native submissions, provision a dedicated Sweet-lana MongoDB, secure admin credentials and login protections, then set `ENABLE_CLIENT_REVIEWS=true` and `ENABLE_ADMIN=true`. The public form stores pending reviews; only published records are returned by the public API. The Reviews tab in the existing admin dashboard supports publishing and removing reviews. Never reject a review solely for a negative rating. No IP addresses or contact information are collected. A honeypot, bounded request body, duplicate detection and an atomic site-wide hourly quota reduce spam; revisit anti-abuse limits before higher traffic. Native reviews retain their original language. Home pages remain prerendered; published reviews load via the public API. Verify the configured database and moderation on Railway before turning on submissions.
