@@ -6,7 +6,7 @@ export default function TrafficDashboard(){
   useEffect(()=>{
     let active=true;setMessage('Загрузка…');setData(null)
     fetch('/api/admin/traffic?days='+days,{cache:'no-store'}).then(async r=>{
-      if(r.status===401){location.assign('/login?lang=ru');return null}
+      if(r.status===401){location.assign('/login?lang=ru&next='+encodeURIComponent(location.pathname+location.search));return null}
       if(!r.ok)throw new Error(r.status===404?'Сбор статистики пока выключен.':'Не удалось получить статистику.')
       return r.json()
     }).then(d=>{if(active&&d){setData(d);setMessage('')}}).catch(e=>{if(active)setMessage(e.message)})

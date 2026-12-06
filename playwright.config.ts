@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const admin = process.env.PLAYWRIGHT_ADMIN === 'true'
+
 export default defineConfig({
+  testMatch: admin ? '**/admin.spec.ts' : '**/*.spec.ts',
+  testIgnore: admin ? [] : ['**/admin.spec.ts'],
   testDir: './tests/e2e',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
@@ -28,11 +32,13 @@ export default defineConfig({
   webServer: {
     command: 'npm run start -- -H 127.0.0.1',
     url: 'http://127.0.0.1:3000/lv',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && !admin,
     timeout: 120_000,
     env: {
       ...process.env,
-      ENABLE_ADMIN: 'false',
+      ENABLE_ADMIN: admin ? 'true' : 'false',
+      ADMIN_USERNAME: admin ? 'ci-admin' : '',
+      ADMIN_PASSWORD: admin ? 'ci-only-password-not-for-production' : '',
       ENABLE_PUBLIC_GALLERY: 'false',
       ENABLE_BOOKING_API: 'false',
       NEXT_PUBLIC_BASE_URL: 'http://127.0.0.1:3000',
