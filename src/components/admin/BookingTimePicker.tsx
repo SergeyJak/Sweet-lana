@@ -1,13 +1,11 @@
 'use client'
 
-import {useId,useRef,useState,type ReactNode,type RefObject} from 'react'
+import {useEffect,useId,useRef,useState,type ReactNode,type RefObject} from 'react'
 import {clock,minutes} from '@/lib/booking-model'
 
-const surface='rounded-xl border border-[#ebdce4] bg-[#fbf7f9]'
-const chip='min-h-11 min-w-0 rounded-lg border px-1 text-center text-sm font-medium tabular-nums transition-colors disabled:opacity-40'
-const colors=(selected:boolean)=>selected?'border-[#633b51] bg-[#633b51] text-white':'border-[#ead6de] bg-white text-[#392831] hover:bg-[#f2e5ec]'
 const field='flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-[#dfcbd5] bg-white px-3 text-left text-sm font-semibold tabular-nums disabled:opacity-45'
-const time=(n:number)=>String(n).padStart(2,'0')
+const ROW_PX=48
+const SCROLL_PADDING=ROW_PX*2
 export function visitLength(n:number){
   return n<60?n+' мин':Math.floor(n/60)+' ч'+(n%60?' '+n%60+' мин':'')
 }
@@ -32,53 +30,78 @@ export function BookingPickerDialog({title,dialog,summary,children,canApply,onAp
   </dialog>
 }
 
-export function TimeGrid({value,onChange,allowEnd=false,allowed=()=>true}:{value:number;onChange:(minutes:number)=>void;allowEnd?:boolean;allowed?:(value:number)=>boolean}){
-  const hour=Math.floor(value/60),minute=value%60
-  const getMinutes=(h:number)=>[...new Set([0,15,30,45,...(h===hour?[minute]:[])])].sort((a,b)=>a-b)
-  return <div className={surface+' space-y-2 p-2.5'}>
-    <div className="flex items-center justify-between gap-2"><strong className="text-sm">Время</strong><span className="rounded-md bg-[#f0e0e9] px-2 py-0.5 text-sm font-semibold tabular-nums text-[#633b51]">{clock(value)}</span></div>
-    <div className="grid grid-cols-6 gap-1" role="group" aria-label="Часы">
-      {Array.from({length:24},(_,h)=>{
-        const possible=getMinutes(h).filter(m=>allowed(h*60+m))
-        const next=possible.includes(minute)?minute:possible[0]
-        return <button type="button" key={h} disabled={!possible.length} aria-pressed={h===hour} aria-label={'Час '+time(h)} onClick={()=>{if(next!==undefined)onChange(h*60+next)}} className={chip+' '+colors(h===hour)}>{time(h)}</button>
-      })}
+function ScrollWheel({value,options,onChange,label,format}:{value:number;options:number[];onChange:(n:number)=>void;label:string;format:(n:number)=>string}){
+  const scroll=useRef<HTMLDivElement>(null)
+  const valuesKey=options.join(',')
+  const activeIndex=Math.max(0,options.indexOf(value))
+  const latestIndex=useRef(activeIndex)
+  latestIndex.current=activeIndex
+  // Native dialog content may be hidden at mount. Position when it gets a viewport.
+  useEffect(()=>{
+    const node=scroll.current
+    if(!node)return
+    const position=()=>{if(node.clientHeight)node.scrollTop=latestIndex.current*ROW_PX}
+    position()
+    const observer=new ResizeObserver(position)
+    observer.observe(node)
+    return()=>observer.disconnect()
+  },[valuesKey])
+  function choose(index:number){
+    const next=options[index]
+    if(next===undefined)return
+    if(scroll.current)scroll.current.scrollTop=index*ROW_PX
+    onChange(next)
+  }
+  return <div className="relative overflow-hidden rounded-2xl border border-[#ebdce4] bg-[#fbf7f9] text-[#633b51]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 rounded-xl border border-[#dfc6d4] bg-[#f0e2e9]" style={{top:SCROLL_PADDING,height:ROW_PX}}/>
+    <div ref={scroll} role="group" aria-label={label} tabIndex={0} style={{height:ROW_PX*5,paddingBlock:SCROLL_PADDING}}
+      className="relative snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      onScroll={e=>{
+        const node=e.currentTarget
+        const index=Math.max(0,Math.min(options.length-1,Math.round(node.scrollTop/ROW_PX)))
+        const next=options[index]
+        if(next!==undefined&&next!==value)onChange(next)
+      }}
+      onKeyDown={e=>{
+        if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
+        e.preventDefault()
+        choose(Math.max(0,Math.min(options.length-1,activeIndex+(e.key==='ArrowDown'?1:-1))))
+      }}>
+      {options.map((n,i)=><button type="button" key={n} tabIndex={n===value?0:-1} aria-pressed={n===value} onClick={()=>choose(i)} style={{height:ROW_PX,minHeight:ROW_PX}}
+        className={'block w-full snap-center text-center font-sans tabular-nums '+(n===value?'text-xl font-semibold text-[#633b51]':'text-base text-[#705c67]')}>{format(n)}</button>)}
     </div>
-    <div className="flex flex-wrap gap-1" role="group" aria-label="Минуты">
-      {hour<24&&getMinutes(hour).map(m=><button type="button" key={m} disabled={!allowed(hour*60+m)} aria-pressed={m===minute} aria-label={'Минуты '+time(m)} onClick={()=>onChange(hour*60+m)} className={chip+' flex-1 px-2 '+colors(m===minute)}>{time(m)}</button>)}
-      {allowEnd&&<button type="button" disabled={!allowed(1440)} aria-pressed={value===1440} aria-label="Конец дня 24:00" onClick={()=>onChange(1440)} className={chip+' px-2 '+colors(value===1440)}>24:00</button>}
-    </div>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-11 bg-gradient-to-b from-[#fbf7f9] to-transparent"/>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-11 bg-gradient-to-t from-[#fbf7f9] to-transparent"/>
   </div>
 }
 
-export function DurationGrid({value,onChange,max=480}:{value:number;onChange:(minutes:number)=>void;max?:number}){
-  return <div className={surface+' space-y-2 p-2.5'}>
-    <div className="flex items-center justify-between gap-2"><strong className="text-sm">Длительность</strong><span className="text-sm font-semibold text-[#633b51]">{visitLength(value)}</span></div>
-    <div className="grid grid-cols-4 gap-1" role="group" aria-label="Длительность приёма">
-      {[15,30,45,60,90,120,180,240].filter(n=>n<=max).map(n=><button type="button" key={n} aria-label={'Длительность '+visitLength(n)} aria-pressed={n===value} onClick={()=>onChange(n)} className={chip+' '+colors(n===value)}>{visitLength(n)}</button>)}
-    </div>
-    <div className="grid grid-cols-2 gap-1">
-      <button type="button" disabled={value<=15} onClick={()=>onChange(Math.max(15,value-15))} className={chip+' '+colors(false)}>− 15 мин</button>
-      <button type="button" disabled={value>=max} onClick={()=>onChange(Math.min(max,value+15))} className={chip+' '+colors(false)}>+ 15 мин</button>
-    </div>
-  </div>
+export function TimeWheel({value,onChange,allowEnd=false,allowed=()=>true}:{value:number;onChange:(minutes:number)=>void;allowEnd?:boolean;allowed?:(value:number)=>boolean}){
+  const last=allowEnd?1440:1425
+  const options=[...new Set([...Array.from({length:last/15+1},(_,i)=>i*15).filter(allowed),value])].sort((a,b)=>a-b)
+  return <ScrollWheel value={value} options={options} onChange={onChange} label="Время" format={clock}/>
 }
 
-export function BookingTimeField({label,value,onChange,disabled=false,allowEnd=false,name,initial='09:00'}:{
-  label:string;value?:string;onChange?:(value:string)=>void;disabled?:boolean;allowEnd?:boolean;name?:string;initial?:string
+export function DurationWheel({value,onChange,max=480}:{value:number;onChange:(minutes:number)=>void;max?:number}){
+  const options=[...new Set([...Array.from({length:max/15},(_,i)=>(i+1)*15),value])].sort((a,b)=>a-b)
+  return <ScrollWheel value={value} options={options} onChange={onChange} label="Длительность" format={visitLength}/>
+}
+
+export function BookingTimeField({label,dialogTitle=label,value,onChange,disabled=false,allowEnd=false,name,initial='09:00'}:{
+  label:string;dialogTitle?:string;value?:string;onChange?:(value:string)=>void;disabled?:boolean;allowEnd?:boolean;name?:string;initial?:string
 }){
   const [uncontrolled,setUncontrolled]=useState(initial)
   const current=value??uncontrolled
   const [draft,setDraft]=useState(minutes(current,allowEnd))
   const dialog=useRef<HTMLDialogElement>(null)
+  const [opened,setOpened]=useState(false)
   function apply(){const t=clock(draft);setUncontrolled(t);onChange?.(t);dialog.current?.close()}
   return <div className="min-w-0">
     {name&&<input type="hidden" name={name} value={current}/>}
-    <button type="button" aria-label={label+': '+current} disabled={disabled} onClick={()=>{setDraft(Math.max(0,minutes(current,allowEnd)));dialog.current?.showModal()}} className={field}>
+    <button type="button" aria-label={label+': '+current} disabled={disabled} onClick={()=>{setDraft(Math.max(0,minutes(current,allowEnd)));setOpened(true);dialog.current?.showModal()}} className={field}>
       <span className="min-w-0">{label}</span><span className="shrink-0 text-[#633b51]">{current}</span>
     </button>
-    <BookingPickerDialog title={label} dialog={dialog} canApply={!disabled&&draft>=0&&(draft<1440||allowEnd)} onApply={apply}>
-      <TimeGrid value={draft} onChange={setDraft} allowEnd={allowEnd}/>
+    <BookingPickerDialog title={dialogTitle} dialog={dialog} canApply={!disabled&&draft>=0&&(draft<1440||allowEnd)} onApply={apply} onClose={()=>setOpened(false)}>
+      {opened&&<TimeWheel value={draft} onChange={setDraft} allowEnd={allowEnd}/>}
     </BookingPickerDialog>
   </div>
 }
@@ -88,14 +111,15 @@ export function BookingDurationField({label,value,onChange,initial=60,name,disab
 }){
   const [uncontrolled,setUncontrolled]=useState(initial),[draft,setDraft]=useState(initial)
   const current=value??uncontrolled
+  const [opened,setOpened]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null)
   return <div className="min-w-0">
     {name&&<input type="hidden" name={name} value={current}/>}
-    <button type="button" aria-label={label+': '+visitLength(current)} disabled={disabled} onClick={()=>{setDraft(current);dialog.current?.showModal()}} className={field}>
+    <button type="button" aria-label={label+': '+visitLength(current)} disabled={disabled} onClick={()=>{setDraft(current);setOpened(true);dialog.current?.showModal()}} className={field}>
       <span className="min-w-0">{label}</span><span className="shrink-0 text-[#633b51]">{visitLength(current)}</span>
     </button>
-    <BookingPickerDialog title={label} dialog={dialog} canApply={!disabled&&draft>=15&&draft<=max} onApply={()=>{setUncontrolled(draft);onChange?.(draft);dialog.current?.close()}}>
-      <DurationGrid value={draft} onChange={setDraft} max={max}/>
+    <BookingPickerDialog title={label} dialog={dialog} canApply={!disabled&&draft>=15&&draft<=max} onApply={()=>{setUncontrolled(draft);onChange?.(draft);dialog.current?.close()}} onClose={()=>setOpened(false)}>
+      {opened&&<DurationWheel value={draft} onChange={setDraft} max={max}/>}
     </BookingPickerDialog>
   </div>
 }

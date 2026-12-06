@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react'
 import {clock,parseIntervals,type Interval} from '@/lib/booking-model'
 import {DEFAULT_HOURS,toHourSlots,fromHourSlots,canPlace,overlaps,sameSlot,remainder,replaceSlot,type HourSlot} from '@/lib/booking-hours'
 
-import {BookingPickerDialog,BookingTimeField,DurationGrid,TimeGrid,visitLength} from './BookingTimePicker'
+import {BookingPickerDialog,BookingTimeField,DurationWheel,TimeWheel,visitLength} from './BookingTimePicker'
 
 const filled='min-h-11 rounded-lg bg-[#633b51] px-4 text-sm font-semibold text-white disabled:opacity-45'
 
@@ -15,6 +15,7 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
   const [editing,setEditing]=useState<HourSlot|null>(null)
   const [picked,setPicked]=useState<number|null>(null)
   const [length,setLength]=useState(duration)
+  const [picker,setPicker]=useState<'time'|'duration'>('time')
   const [warning,setWarning]=useState('')
   const modal=useRef<HTMLDialogElement>(null)
   const active=toHourSlots(value,duration)
@@ -52,7 +53,7 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
     apply(templateSlots)
   }
   function edit(slot:HourSlot){
-    setEditing(slot);setLength(slot.end-slot.start);setPicked(slot.start)
+    setEditing(slot);setLength(slot.end-slot.start);setPicked(slot.start);setPicker('time')
   }
   function accept(){
     if(editing===null||picked===null||!canMove(picked)||disabled)return
@@ -70,8 +71,8 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
     <details className="text-sm text-[#5f4b57]">
       <summary className="w-fit cursor-pointer py-1 font-medium">Границы шаблона</summary>
       <div className="mt-2 grid max-w-sm grid-cols-2 gap-2">
-        <BookingTimeField label="С" value={template.start} disabled={disabled} onChange={start=>setTemplate(v=>({...v,start}))}/>
-        <BookingTimeField label="До" value={template.end} disabled={disabled} allowEnd onChange={end=>setTemplate(v=>({...v,end}))}/>
+        <BookingTimeField label="С" dialogTitle="Начало работы" value={template.start} disabled={disabled} onChange={start=>setTemplate(v=>({...v,start}))}/>
+        <BookingTimeField label="До" dialogTitle="Конец работы" value={template.end} disabled={disabled} allowEnd onChange={end=>setTemplate(v=>({...v,end}))}/>
       </div>
       {!templateSlots.length&&<p className="mt-2 text-[#8e3147]">Укажите начало и конец, между которыми помещается хотя бы один приём.</p>}
     </details>
@@ -98,10 +99,16 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
     <BookingPickerDialog title="Изменить окно" dialog={modal} canApply={picked!==null&&canMove(picked)&&!disabled} onApply={accept} onClose={()=>{setEditing(null);setPicked(null)}} applyLabel="Применить к этому окну"
       summary={picked!==null&&allowed(picked)?<>Новое окно: <strong>{clock(picked)}–{clock(picked+length)}</strong></>:<>Это время недоступно для выбранной длительности.</>}>
       {editing!==null&&picked!==null&&<>
-        <p className="text-sm text-[#5f4b57]">Сейчас: <strong>{clock(editing.start)}–{clock(editing.end)}</strong></p>
-        <TimeGrid value={picked} onChange={setPicked} allowed={allowed}/>
-        <DurationGrid value={length} onChange={setLength}/>
-        <p className="text-xs text-[#5f4b57]">Перекрытые окна сократятся или исчезнут. Существующие записи не меняются.</p>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f5ecf1] p-1" role="group" aria-label="Что изменить">
+          <button type="button" aria-label="Изменить начало" aria-pressed={picker==='time'} onClick={()=>setPicker('time')} className={'min-h-11 rounded-lg px-2 py-1 text-left '+(picker==='time'?'bg-white shadow-sm':'')}>
+            <span className="block text-xs text-[#5f4b57]">Начало</span><strong className="text-sm tabular-nums">{clock(picked)}</strong>
+          </button>
+          <button type="button" aria-label="Изменить длительность" aria-pressed={picker==='duration'} onClick={()=>setPicker('duration')} className={'min-h-11 rounded-lg px-2 py-1 text-left '+(picker==='duration'?'bg-white shadow-sm':'')}>
+            <span className="block text-xs text-[#5f4b57]">Длительность</span><strong className="text-sm">{visitLength(length)}</strong>
+          </button>
+        </div>
+        {picker==='time'?<TimeWheel value={picked} onChange={setPicked} allowed={allowed}/>:<DurationWheel value={length} onChange={setLength}/>}
+
       </>}
     </BookingPickerDialog>
   </section>
