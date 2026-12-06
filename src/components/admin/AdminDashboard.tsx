@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import TrafficDashboard from '@/components/admin/TrafficDashboard'
 import BookingAdmin from '@/components/admin/BookingAdmin'
 import ReviewsAdmin from '@/components/admin/ReviewsAdmin'
-import { sections, resolveAdminSection, adminSectionUrl, type Section } from '@/lib/admin-navigation'
+import { sections, resolveAdminSection, adminSectionUrl, DEFAULT_ADMIN_SECTION, type Section } from '@/lib/admin-navigation'
 
-export default function AdminDashboard({initialSection='overview'}:{initialSection?:Section}){
+export default function AdminDashboard({initialSection=DEFAULT_ADMIN_SECTION}:{initialSection?:Section}){
   const [section,setSection]=useState<Section>(initialSection)
   const [menu,setMenu]=useState(false)
   const drawer=useRef<HTMLDialogElement>(null)

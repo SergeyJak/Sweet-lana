@@ -6,7 +6,8 @@ test.beforeEach(async({context,page})=>{
   await page.route('**/api/admin/reviews',r=>r.fulfill({json:{reviews:[]}}))
 })
 test('section survives refresh, direct link and browser history',async({page},info)=>{
-  await page.goto('/admin?section=booking')
+  await page.goto('/admin')
+  await expect(page.getByRole('region',{name:'Календарь расписания'})).toBeVisible()
   await expect(page.getByRole('heading',{level:1})).toHaveText('Онлайн-запись')
   const mobile=info.project.name==='mobile-chrome'
   if(mobile)await page.getByRole('button',{name:'☰ Меню'}).click()
@@ -20,6 +21,11 @@ test('section survives refresh, direct link and browser history',async({page},in
   await page.goForward()
   await expect(page.getByRole('heading',{level:1})).toHaveText('Отзывы')
 })
+test('the overview still opens through its direct link',async({page})=>{
+  await page.goto('/admin?section=overview')
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Обзор')
+})
+
 test('mobile drawer closes outside, on Escape and on selection',async({page},info)=>{
   test.skip(info.project.name!=='mobile-chrome','Mobile drawer')
   await page.goto('/admin?section=booking')
