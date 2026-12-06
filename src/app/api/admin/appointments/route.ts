@@ -13,7 +13,7 @@ export async function GET(request:NextRequest){
 export async function POST(request:NextRequest){
   const denied=await requireAdmin(request);if(denied)return denied
   if(!allowedOrigin(request))return new Response(null,{status:403})
-  const v=await boundedJson(request,12000).catch(()=>null) as Record<string,unknown>|null
+  const v=await boundedJson(request,32768).catch(()=>null) as Record<string,unknown>|null
   if(!v||!isCabinet(v.cabinet))return new Response(null,{status:400})
   try{
     if(v.action==='schedule')saveSchedule(v.cabinet,v.schedule)

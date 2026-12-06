@@ -41,7 +41,7 @@ export function minutes(v:unknown,allowEnd=false){
 }
 export function clock(n:number){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 export function parseIntervals(value:unknown):Interval[]|null{
-  if(!Array.isArray(value)||value.length>8)return null
+  if(!Array.isArray(value)||value.length>96)return null
   const out:Interval[]=[]
   for(const item of value){
     if(!item||typeof item!=='object'||minutes(item.start)<0||minutes(item.end,true)<=minutes(item.start))return null
