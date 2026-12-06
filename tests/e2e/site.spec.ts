@@ -220,12 +220,17 @@ test('booking is scoped to the cabinet and submits a pending request',async({pag
   const {rigaClock,addDays}=await import('../../src/lib/booking-model')
   const today=rigaClock().date,day=addDays(today,1),month=day.slice(0,7)
   const submitted:unknown[]=[]
+  let duration=60
   await page.route('**/api/appointments?**',async r=>{
     const q=new URL(r.request().url()).searchParams
-    return r.fulfill({json:{enabled:q.get('cabinet')==='imanta',today,last:addDays(today,60),duration:60,days:q.get('month')===month?{[day]:['10:00']}: {}}})
+    return r.fulfill({json:{enabled:q.get('cabinet')==='imanta',today,last:addDays(today,60),duration,days:q.get('month')===month?{[day]:['10:00']}: {}}})
   })
   await page.route('**/api/appointments',async r=>{
     submitted.push(r.request().postDataJSON())
+    if(submitted.length===1){
+      duration=90
+      return r.fulfill({status:409,json:{error:'duration_changed'}})
+    }
     return r.fulfill({status:201,json:{id:'test',status:'pending'}})
   })
   await page.goto('/ru')
@@ -245,7 +250,16 @@ test('booking is scoped to the cabinet and submits a pending request',async({pag
   await dialog.getByLabel('Телефон',{exact:true}).fill('+37120000000')
   await dialog.getByRole('checkbox').check()
   await dialog.getByRole('button',{name:'Отправить заявку'}).click()
+  await expect(dialog.getByRole('alert')).toContainText('Длительность визита изменилась')
+  await expect(dialog.getByRole('button',{name:day,exact:true})).toBeEnabled()
+  await dialog.getByRole('button',{name:'10:00',exact:true}).click()
+  await expect(dialog.getByText('90 мин',{exact:false})).toBeVisible()
+  await expect(dialog.getByLabel('Имя',{exact:true})).toHaveValue('Test Client')
+  await expect(dialog.getByLabel('Телефон',{exact:true})).toHaveValue('+37120000000')
+  await dialog.getByRole('checkbox').check()
+  await dialog.getByRole('button',{name:'Отправить заявку'}).click()
   await expect(dialog.getByText('Заявка отправлена.',{exact:false})).toBeVisible()
-  expect(submitted).toHaveLength(1)
-  expect(submitted[0]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true})
+  expect(submitted).toHaveLength(2)
+  expect(submitted[0]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:60})
+  expect(submitted[1]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:90})
 })

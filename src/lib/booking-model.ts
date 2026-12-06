@@ -1,7 +1,17 @@
 export type Cabinet='imanta'|'center'
 export type Interval={start:string;end:string}
 export type Schedule={enabled:boolean;duration:number;week:Interval[][]}
-export type Appointment={id:string;cabinet:Cabinet;date:string;start:string;end:string;name:string;phone:string;note:string;locale:string;status:'pending'|'confirmed'|'cancelled'}
+export type Appointment={id:string;cabinet:Cabinet;date:string;start:string;end:string;name:string;phone:string;note:string;locale:string;status:'pending'|'confirmed'|'cancelled'|'expired'}
+export const PENDING_HOLD_MS=24*60*60*1000
+export function isBookingDuration(value:unknown):value is number{
+  return typeof value==='number'&&Number.isInteger(value)&&value>=15&&value<=240&&value%15===0
+}
+export function adminDateForMonth(month:string,today:string){
+  const firstAllowed=addDays(today,-90)
+  if(month===today.slice(0,7))return today
+  if(month===firstAllowed.slice(0,7))return firstAllowed
+  return month+'-01'
+}
 export const emptySchedule=():Schedule=>({enabled:false,duration:60,week:Array.from({length:7},()=>[])})
 export const isCabinet=(v:unknown):v is Cabinet=>v==='imanta'||v==='center'
 export function isDate(v:unknown):v is string{
@@ -43,7 +53,7 @@ export function parseIntervals(value:unknown):Interval[]|null{
 export function parseSchedule(value:unknown):Schedule|null{
   if(!value||typeof value!=='object')return null
   const v=value as Record<string,unknown>
-  if(typeof v.enabled!=='boolean'||typeof v.duration!=='number'||!Number.isInteger(v.duration)||v.duration<15||v.duration>240||v.duration%15!==0||!Array.isArray(v.week)||v.week.length!==7)return null
+  if(typeof v.enabled!=='boolean'||!isBookingDuration(v.duration)||!Array.isArray(v.week)||v.week.length!==7)return null
   const week=v.week.map(parseIntervals)
   return week.some(x=>x===null)?null:{enabled:v.enabled,duration:v.duration,week:week as Interval[][]}
 }

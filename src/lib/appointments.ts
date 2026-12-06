@@ -2,18 +2,33 @@ import { randomUUID } from 'node:crypto'
 import { withAdminDb, adminDataDir } from '@/lib/admin-db'
 import { isAdminEnabled } from '@/lib/features'
 import { type DatabaseSync } from 'node:sqlite'
-import { type Cabinet,type Schedule,type Appointment,type Interval,emptySchedule,parseSchedule,parseIntervals,bookingFields,isDate,minutes,clock,weekday,monthDays,addDays,rigaClock,candidateSlots,validBookingTime } from '@/lib/booking-model'
+import { type Cabinet,type Schedule,type Appointment,type Interval,emptySchedule,parseSchedule,parseIntervals,bookingFields,isDate,minutes,clock,weekday,monthDays,addDays,rigaClock,candidateSlots,validBookingTime,isBookingDuration,PENDING_HOLD_MS } from '@/lib/booking-model'
 
 export class BookingError extends Error{constructor(public status:number,message:string){super(message)}}
 const fail=(status:number,message:string):never=>{throw new BookingError(status,message)}
 export function bookingAvailable(){return isAdminEnabled()&&Boolean(adminDataDir()&&process.env.ADMIN_USERNAME&&process.env.ADMIN_PASSWORD)}
 function init(db:DatabaseSync,now:number){
-  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS appointment_settings (cabinet TEXT PRIMARY KEY, config TEXT NOT NULL); CREATE TABLE IF NOT EXISTS appointment_days (cabinet TEXT NOT NULL, day TEXT NOT NULL, intervals TEXT NOT NULL, PRIMARY KEY(cabinet,day)); CREATE TABLE IF NOT EXISTS appointments (id TEXT PRIMARY KEY,cabinet TEXT NOT NULL, date TEXT NOT NULL,start TEXT NOT NULL,end TEXT NOT NULL,name TEXT NOT NULL,phone TEXT NOT NULL,note TEXT NOT NULL,locale TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS appointments_day ON appointments(cabinet,date,status); CREATE TABLE IF NOT EXISTS appointment_quota (cabinet TEXT NOT NULL, slot INTEGER NOT NULL, count INTEGER NOT NULL,PRIMARY KEY(cabinet,slot));')
+  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS appointment_settings (cabinet TEXT PRIMARY KEY, config TEXT NOT NULL); CREATE TABLE IF NOT EXISTS appointment_days (cabinet TEXT NOT NULL, day TEXT NOT NULL, intervals TEXT NOT NULL, PRIMARY KEY(cabinet,day)); CREATE TABLE IF NOT EXISTS appointments (id TEXT PRIMARY KEY,cabinet TEXT NOT NULL, date TEXT NOT NULL,start TEXT NOT NULL,end TEXT NOT NULL,name TEXT NOT NULL,phone TEXT NOT NULL,note TEXT NOT NULL,locale TEXT NOT NULL,status TEXT NOT NULL,created INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS appointments_day ON appointments(cabinet,date,status); CREATE INDEX IF NOT EXISTS appointments_status_created ON appointments(status,created); CREATE TABLE IF NOT EXISTS appointment_quota (cabinet TEXT NOT NULL, slot INTEGER NOT NULL, count INTEGER NOT NULL,PRIMARY KEY(cabinet,slot));')
   db.prepare('DELETE FROM appointments WHERE date<?').run(addDays(rigaClock(now).date,-90))
   db.prepare('DELETE FROM appointment_days WHERE day<?').run(addDays(rigaClock(now).date,-90))
   db.prepare('DELETE FROM appointment_quota WHERE slot<?').run(Math.floor(now/600000))
 }
-function run<T>(now:number,fn:(db:DatabaseSync)=>T){return withAdminDb(db=>{init(db,now);db.exec('BEGIN IMMEDIATE');try{const result=fn(db);db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}})}
+function expirePending(db:DatabaseSync,now:number){
+  const {date,time}=rigaClock(now)
+  db.prepare("UPDATE appointments SET status='expired' WHERE status='pending' AND (created<=? OR date<? OR (date=? AND start<=?))").run(now-PENDING_HOLD_MS,date,date,time)
+}
+function run<T>(now:number,fn:(db:DatabaseSync)=>T){
+  return withAdminDb(db=>{
+    init(db,now)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      expirePending(db,now)
+      const result=fn(db)
+      db.exec('COMMIT')
+      return result
+    }catch(e){db.exec('ROLLBACK');throw e}
+  })
+}
 function config(db:DatabaseSync,cabinet:Cabinet):Schedule{
   const row=db.prepare('SELECT config FROM appointment_settings WHERE cabinet=?').get(cabinet)
   return row?parseSchedule(JSON.parse(String(row.config)))||emptySchedule():emptySchedule()
@@ -26,7 +41,7 @@ function dayRows(db:DatabaseSync,cabinet:Cabinet,date:string){
   return db.prepare('SELECT id,cabinet,date,start,end,name,phone,note,locale,status FROM appointments WHERE cabinet=? AND date=? ORDER BY start').all(cabinet,date) as unknown as Appointment[]
 }
 function busy(db:DatabaseSync,cabinet:Cabinet,date:string,except=''){
-  return db.prepare("SELECT start,end FROM appointments WHERE cabinet=? AND date=? AND status!='cancelled' AND id!=?").all(cabinet,date,except) as unknown as {start:string;end:string}[]
+  return db.prepare("SELECT start,end FROM appointments WHERE cabinet=? AND date=? AND status IN ('pending','confirmed') AND id!=?").all(cabinet,date,except) as unknown as {start:string;end:string}[]
 }
 function inHorizon(date:string,now:number){const today=rigaClock(now).date;return date>=today&&date<=addDays(today,60)}
 function slots(db:DatabaseSync,cabinet:Cabinet,date:string,s:Schedule,now:number){
@@ -63,8 +78,10 @@ export function saveDay(cabinet:Cabinet,date:string,value:unknown,now=Date.now()
 export function createAppointment(cabinet:Cabinet,v:Record<string,unknown>,manual=false,now=Date.now()){
   const fields=bookingFields(v),date=v.date,start=v.start
   if(!fields||!isDate(date)||typeof start!=='string'||minutes(start)<0||(!manual&&v.honeypot))return fail(400,'invalid_fields')
+  if(!manual&&!isBookingDuration(v.expectedDuration))return fail(400,'invalid_duration')
   return run(now,db=>{
     const s=config(db,cabinet)
+    if(!manual&&v.expectedDuration!==s.duration)fail(409,'duration_changed')
     if(manual&&(date<rigaClock(now).date||date>addDays(rigaClock(now).date,366)))fail(400,'invalid_date')
     if(!manual&&!slots(db,cabinet,date,s,now).includes(start))fail(409,'unavailable')
     const endMinute=minutes(start)+s.duration
@@ -89,6 +106,7 @@ export function updateAppointment(cabinet:Cabinet,v:Record<string,unknown>,now=D
   return run(now,db=>{
     const a=db.prepare('SELECT * FROM appointments WHERE cabinet=? AND id=?').get(cabinet,String(v.id)) as unknown as Appointment|undefined
     if(!a||a.status==='cancelled')return fail(404,'not_found')
+    if(a.status==='expired')return fail(409,'expired')
     if(v.action==='reschedule'){
       const date=v.date,start=v.start
       if(!isDate(date)||date<rigaClock(now).date||date>addDays(rigaClock(now).date,366)||typeof start!=='string'||minutes(start)<0)return fail(400,'invalid_fields')
