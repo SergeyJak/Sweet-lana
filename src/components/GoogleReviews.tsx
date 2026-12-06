@@ -44,12 +44,12 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
   }
   return <section id="reviews" aria-labelledby="google-reviews-heading" className="relative z-10 mx-auto max-w-7xl px-5 pb-12 md:px-10 md:pb-20">
     <div className="rounded-[2rem] border border-[#f0dce4] bg-white/95 p-5 shadow-sm backdrop-blur-sm sm:p-9">
-      <header className="mx-auto mb-8 max-w-2xl text-center">
+      <div className="mx-auto mb-8 max-w-2xl text-center">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#a05e78]">{c.eyebrow}</p>
         <h2 id="google-reviews-heading" className="font-serif text-4xl !text-[#241e20] sm:text-5xl">{t.title}</h2>
         <div aria-hidden="true" className="mx-auto mt-5 h-px w-14 bg-[#ad6987]" />
         <p className="mt-4 text-sm leading-6 text-[#594c53]">{c.intro}</p>
-      </header>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {all.slice(0, expanded ? all.length : 3).map(item => <figure key={item.id} className="flex min-w-0 flex-col rounded-[1.65rem] border border-[#ead6de] bg-[#faf3f6] p-6 sm:p-7">
           <span aria-hidden="true" className="mb-2 select-none font-serif text-6xl leading-none text-[#d9b8c6]">“</span>
