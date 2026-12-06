@@ -17,5 +17,5 @@ export default async function LocaleLayout({ children, params }: {
 }) {
   const { locale } = await params
   if (!isValidLocale(locale)) notFound()
-  return <><main>{children}</main><VisitorTracker locale={locale} /></>
+  return <><main>{children}</main><VisitorTracker /></>
 }

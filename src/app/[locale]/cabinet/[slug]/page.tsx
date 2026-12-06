@@ -2,7 +2,6 @@ import SiteHeader from '@/components/SiteHeader'
 import BeforeAfterSlider from '@/components/BeforeAfterSlider'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import Image from 'next/image'
 
 import { getHreflangAlternates, getOpenGraphLocale, isValidLocale, type Locale } from '@/lib/i18n'
@@ -92,11 +91,11 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
               <ul className="mt-6 space-y-1">
                 {DEVICES.map(device => (
                   <li key={device.slug} className={isCenter ? "border-b border-[#e3d6c9] last:border-0" : "border-b border-[#f0dce4] last:border-0"}>
-                    <Link href={`/${locale}/cabinet/center/device/${device.slug}`}
+                    <a href={`/${locale}/cabinet/center/device/${device.slug}`}
                       className="group flex min-h-16 items-center justify-between gap-3 rounded-lg py-3 text-base text-[#514238] transition hover:bg-[#f2e7da] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9c6751]">
                       <span className="flex min-w-0 items-center gap-3"><span aria-hidden="true" className="shrink-0 text-[#b37a65]">✦</span><span className="font-medium group-hover:text-[#955b49]">{device.name}</span></span>
                       <span aria-hidden="true" className="shrink-0 text-lg text-[#a46b56] transition group-hover:translate-x-1">↗</span>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -131,7 +130,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
           </div>
         </section>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href={`/${locale}/cabinet/${slug === 'imanta' ? 'center' : 'imanta'}`} className={`rounded-full border px-6 py-3 text-sm font-semibold ${isCenter ? "border-[#d9c4b1] bg-[#fffaf3] text-[#5d4336]" : "border-[#e7cbd5] bg-white/90 text-[#241e20]"}`}>{slug === 'imanta' ? t.center.title : t.imanta.title} ↗</Link>
+          <a href={`/${locale}/cabinet/${slug === 'imanta' ? 'center' : 'imanta'}`} className={`rounded-full border px-6 py-3 text-sm font-semibold ${isCenter ? "border-[#d9c4b1] bg-[#fffaf3] text-[#5d4336]" : "border-[#e7cbd5] bg-white/90 text-[#241e20]"}`}>{slug === 'imanta' ? t.center.title : t.imanta.title} ↗</a>
         </div>
       </main>
       <nav aria-label="WhatsApp and Instagram" className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-3 border-t p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:inset-x-auto md:bottom-6 md:right-6 md:flex md:flex-col md:rounded-2xl md:border ${isCenter ? "border-[#dac9b8] bg-[#fffaf4]/95" : "border-[#e7cbd5] bg-white/95"}`}>
