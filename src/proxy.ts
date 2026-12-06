@@ -1,3 +1,5 @@
+import { DEFAULT_SITE_URL } from '@/lib/business'
+import { pageRequestEvent, recordTraffic, trafficEnabled } from '@/lib/admin-traffic'
 import { isAdminEnabled, isBookingEnabled } from '@/lib/features'
 import { type NextRequest, NextResponse } from 'next/server'
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isValidLocale } from '@/lib/i18n'
@@ -87,6 +89,12 @@ export async function proxy(request: NextRequest) {
   const pathLocale = localeFromPath(pathname)
 
   if (pathLocale) {
+    if (trafficEnabled()) {
+      try {
+        const event=pageRequestEvent(request,new URL(process.env.NEXT_PUBLIC_BASE_URL || DEFAULT_SITE_URL).origin)
+        if(event) recordTraffic(event,request.headers.get('user-agent')||'')
+      } catch { /* Analytics must never interrupt public pages. */ }
+    }
     return withLocaleCookie(NextResponse.next(), pathLocale)
   }
 

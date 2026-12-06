@@ -196,26 +196,22 @@ test('contact links fit narrow screens and keep their destinations', async ({ pa
 })
 
 
-test('analytics settings never interrupt visitors and collection requires opt-in', async ({page}) => {
-  const events: string[] = []
+test('anonymous analytics has no consent popup or browser identifiers', async ({page}) => {
+  const events: unknown[]=[]
   await page.route('**/api/traffic', async route => {
-    if (route.request().method() === 'GET') return route.fulfill({json:{enabled:true}})
-    events.push(route.request().method())
+    if(route.request().method()==='GET') return route.fulfill({json:{enabled:true}})
+    events.push(route.request().postDataJSON())
     return route.fulfill({status:204})
   })
+  await page.addInitScript(()=>{localStorage.setItem('sweet-lana-traffic-visitor','legacy');localStorage.setItem('sweet-lana-traffic-session','legacy')})
   await page.goto('/lv')
-  const settings = page.getByRole('button',{name:'Analītikas iestatījumi'})
-  await expect(settings).toBeVisible()
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sweet-lana-traffic-visitor'))).toBeNull()
+  await expect(page.getByRole('button',{name:'Analītikas iestatījumi'})).toHaveCount(0)
   await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toHaveCount(0)
   expect(events).toHaveLength(0)
-  await settings.click()
-  await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toBeVisible()
-  await page.getByRole('button',{name:'Tikai nepieciešamais'}).click()
-  await page.reload()
-  await expect(settings).toBeVisible()
-  await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toHaveCount(0)
-  expect(events).toHaveLength(0)
-  await settings.click()
-  await page.getByRole('button',{name:'Atļaut',exact:true}).click()
-  await expect.poll(()=>events.length).toBeGreaterThan(0)
+  const link=page.getByRole('link',{name:'WhatsApp',exact:true}).last()
+  await link.evaluate(el=>el.addEventListener('click',e=>e.preventDefault()))
+  await expect.poll(async()=>{await link.click();return events.length}).toBeGreaterThan(0)
+  expect(events[0]).toEqual({page:'/lv',event:'contact',target:'whatsapp'})
+  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('sweet-lana-traffic-')))).toEqual([])
 })

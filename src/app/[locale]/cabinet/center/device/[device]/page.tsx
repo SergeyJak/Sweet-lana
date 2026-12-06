@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import SiteHeader from '@/components/SiteHeader'
 import DevicePhoto from '@/components/DevicePhoto'
 import { BUSINESS, buildWhatsAppUrl } from '@/lib/business'
@@ -45,7 +44,7 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-[100lvh] w-full sveta-center-wallpaper" />
       <SiteHeader locale={locale} path={`/cabinet/center/device/${slug}`} />
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-40 pt-10 sm:px-8 md:pt-16">
-        <Link href={`/${locale}/cabinet/center#services`} className="inline-flex min-h-12 items-center text-sm font-semibold text-[#955b49] hover:underline">← {ui.back}</Link>
+        <a href={`/${locale}/cabinet/center#services`} className="inline-flex min-h-12 items-center text-sm font-semibold text-[#955b49] hover:underline">← {ui.back}</a>
 
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
           <figure className="w-full overflow-hidden rounded-[2rem] border border-[#d9c6b4] bg-[#fffaf3] shadow-[0_12px_40px_rgba(91,61,45,0.09)]">
@@ -101,7 +100,7 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
         <section className="mt-12">
           <h2 className="font-serif text-3xl !text-[#241e20]">{ui.listTitle}</h2>
           <div className="mt-5 flex flex-wrap gap-3">
-            {DEVICES.filter(item => item.slug !== slug).map(item => <Link key={item.slug} href={`/${locale}/cabinet/center/device/${item.slug}`} className="rounded-full border border-[#d9c4b1] bg-[#fffaf3]/95 px-5 py-3 text-sm font-semibold text-[#795344] hover:bg-[#f1e3d5]">{item.name} ↗</Link>)}
+            {DEVICES.filter(item => item.slug !== slug).map(item => <a key={item.slug} href={`/${locale}/cabinet/center/device/${item.slug}`} className="rounded-full border border-[#d9c4b1] bg-[#fffaf3]/95 px-5 py-3 text-sm font-semibold text-[#795344] hover:bg-[#f1e3d5]">{item.name} ↗</a>)}
           </div>
         </section>
       </main>
