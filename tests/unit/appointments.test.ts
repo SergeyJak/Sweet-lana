@@ -2,7 +2,7 @@ import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {emptySchedule,weekday,parseIntervals} from '@/lib/booking-model'
+import {emptySchedule,weekday,parseIntervals,rigaInstant,validBookingTime} from '@/lib/booking-model'
 import {availability,saveSchedule,saveDay,createAppointment,bookingAdmin,updateAppointment} from '@/lib/appointments'
 const now=Date.parse('2026-12-06T08:00:00Z'),date='2026-12-07'
 let dir:string
@@ -41,6 +41,12 @@ describe('booking calendar',()=>{
    updateAppointment('imanta',{id:a.id,action:'reschedule',date,start:'10:00'},now)
    expect(bookingAdmin('imanta',date,now).appointments[0].end).toBe('11:00')
    expect(availability('imanta','2026-12',now).days[date]).toContain('09:00')
+ })
+ it('enforces exact lead time and rejects ambiguous or nonexistent Riga DST times',()=>{
+   expect(rigaInstant('2027-03-28','03:30')).toBeNull()
+   expect(rigaInstant('2027-10-31','03:30')).toBeNull()
+   expect(validBookingTime('2026-12-07','09:00','10:00',60,Date.parse('2026-12-07T07:00:01Z'))).toBe(false)
+   expect(validBookingTime('2026-12-07','09:00','10:00',60,Date.parse('2026-12-07T07:00:00Z'))).toBe(true)
  })
  it('rejects overlapping shifts, invalid phone and past or too distant public bookings',()=>{
    setup('imanta')

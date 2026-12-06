@@ -215,3 +215,37 @@ test('anonymous analytics has no consent popup or browser identifiers', async ({
   expect(events[0]).toEqual({page:'/lv',event:'contact',target:'whatsapp'})
   expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('sweet-lana-traffic-')))).toEqual([])
 })
+
+test('booking is scoped to the cabinet and submits a pending request',async({page})=>{
+  const {rigaClock,addDays}=await import('../../src/lib/booking-model')
+  const today=rigaClock().date,day=addDays(today,1),month=day.slice(0,7)
+  const submitted:unknown[]=[]
+  await page.route('**/api/appointments?**',async r=>{
+    const q=new URL(r.request().url()).searchParams
+    return r.fulfill({json:{enabled:q.get('cabinet')==='imanta',today,last:addDays(today,60),duration:60,days:q.get('month')===month?{[day]:['10:00']}: {}}})
+  })
+  await page.route('**/api/appointments',async r=>{
+    submitted.push(r.request().postDataJSON())
+    return r.fulfill({status:201,json:{id:'test',status:'pending'}})
+  })
+  await page.goto('/ru')
+  await expect(page.getByRole('button',{name:'Запись',exact:true})).toHaveCount(0)
+  await page.goto('/ru/cabinet/center')
+  await expect(page.getByRole('button',{name:'Запись',exact:true})).toHaveCount(0)
+  await page.goto('/ru/cabinet/imanta')
+  const book=page.getByRole('button',{name:'Запись',exact:true})
+  await expect(book).toBeVisible()
+  await book.click()
+  const dialog=page.getByRole('dialog',{name:'Онлайн-запись'})
+  if(month!==today.slice(0,7))await dialog.getByRole('button',{name:'Следующий месяц'}).click()
+  await expect(dialog.getByRole('button',{name:day,exact:true})).toBeEnabled()
+  await dialog.getByRole('button',{name:day,exact:true}).click()
+  await dialog.getByRole('button',{name:'10:00',exact:true}).click()
+  await dialog.getByLabel('Имя',{exact:true}).fill('Test Client')
+  await dialog.getByLabel('Телефон',{exact:true}).fill('+37120000000')
+  await dialog.getByRole('checkbox').check()
+  await dialog.getByRole('button',{name:'Отправить заявку'}).click()
+  await expect(dialog.getByText('Заявка отправлена.',{exact:false})).toBeVisible()
+  expect(submitted).toHaveLength(1)
+  expect(submitted[0]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true})
+})

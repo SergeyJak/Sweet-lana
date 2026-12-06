@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { withAdminDb, adminDataDir } from '@/lib/admin-db'
 import { isAdminEnabled } from '@/lib/features'
 import { type DatabaseSync } from 'node:sqlite'
-import { type Cabinet,type Schedule,type Appointment,type Interval,emptySchedule,parseSchedule,parseIntervals,bookingFields,isDate,minutes,clock,weekday,monthDays,addDays,rigaClock,candidateSlots } from '@/lib/booking-model'
+import { type Cabinet,type Schedule,type Appointment,type Interval,emptySchedule,parseSchedule,parseIntervals,bookingFields,isDate,minutes,clock,weekday,monthDays,addDays,rigaClock,candidateSlots,validBookingTime } from '@/lib/booking-model'
 
 export class BookingError extends Error{constructor(public status:number,message:string){super(message)}}
 const fail=(status:number,message:string):never=>{throw new BookingError(status,message)}
@@ -31,8 +31,7 @@ function busy(db:DatabaseSync,cabinet:Cabinet,date:string,except=''){
 function inHorizon(date:string,now:number){const today=rigaClock(now).date;return date>=today&&date<=addDays(today,60)}
 function slots(db:DatabaseSync,cabinet:Cabinet,date:string,s:Schedule,now:number){
   if(!s.enabled||!inHorizon(date,now))return []
-  const cutoff=rigaClock(now+120*60000)
-  return candidateSlots(override(db,cabinet,date)??s.week[weekday(date)],s.duration,busy(db,cabinet,date)).filter(t=>date+'T'+t>=cutoff.date+'T'+cutoff.time)
+  return candidateSlots(override(db,cabinet,date)??s.week[weekday(date)],s.duration,busy(db,cabinet,date)).filter(t=>validBookingTime(date,t,clock(minutes(t)+s.duration),s.duration,now+120*60000))
 }
 export function availability(cabinet:Cabinet,month:string,now=Date.now()){
   return run(now,db=>{
@@ -71,6 +70,7 @@ export function createAppointment(cabinet:Cabinet,v:Record<string,unknown>,manua
     const endMinute=minutes(start)+s.duration
     if(endMinute>1440)fail(400,'invalid_time')
     const end=clock(endMinute)
+    if(!validBookingTime(date,start,end,s.duration,manual?now:now+120*60000))fail(400,'invalid_time')
     if(busy(db,cabinet,date).some(b=>b.start<end&&b.end>start))fail(409,'unavailable')
     if(!manual){
       const slot=Math.floor(now/600000)
@@ -95,6 +95,7 @@ export function updateAppointment(cabinet:Cabinet,v:Record<string,unknown>,now=D
       const endMinute=minutes(start)+minutes(a.end,true)-minutes(a.start)
       if(endMinute>1440)fail(400,'invalid_time')
       const end=clock(endMinute)
+      if(!validBookingTime(date,start,end,endMinute-minutes(start),now))fail(400,'invalid_time')
       if(busy(db,cabinet,date,a.id).some(b=>b.start<end&&b.end>start))fail(409,'unavailable')
       db.prepare('UPDATE appointments SET date=?,start=?,end=? WHERE id=?').run(date,start,end,a.id)
     }else db.prepare('UPDATE appointments SET status=? WHERE id=?').run(String(v.action),a.id)

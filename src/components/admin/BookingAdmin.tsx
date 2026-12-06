@@ -18,16 +18,18 @@ function Intervals({value,onChange,disabled}:{value:Interval[];onChange:(v:Inter
 }
 export default function BookingAdmin(){
  const [cabinet,setCabinet]=useState<Cabinet>('imanta'),[date,setDate]=useState(()=>rigaClock().date),[data,setData]=useState<DayData|null>(null),[schedule,setSchedule]=useState(emptySchedule),[intervals,setIntervals]=useState<Interval[]>([]),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState(''),[editWeek,setEditWeek]=useState(false),[manual,setManual]=useState(false),[moving,setMoving]=useState<Appointment|null>(null)
- const [dirty,setDirty]=useState(false)
+ const [weekDirty,setWeekDirty]=useState(false),[dayDirty,setDayDirty]=useState(false)
+ const dirty=weekDirty||dayDirty
+ function resetDirty(){setWeekDirty(false);setDayDirty(false)}
  useEffect(()=>{let active=true;setLoading(true);setData(null);setMoving(null);setManual(false)
- fetch('/api/admin/appointments?cabinet='+cabinet+'&date='+date,{cache:'no-store'}).then(async r=>{if(r.status===401){location.assign('/login?lang=ru&next='+encodeURIComponent(location.pathname+location.search));return null}if(!r.ok)throw Error('Не удалось загрузить календарь.');return r.json()}).then((d:DayData|null)=>{if(active&&d){setData(d);setSchedule(d.schedule);setIntervals(d.intervals);setDirty(false)}}).catch(e=>{if(active)setMessage(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[cabinet,date,revision])
- function change(c:Cabinet,d:string){if(busy||dirty&&!window.confirm('Изменения расписания не сохранены. Продолжить?'))return;setDirty(false);setMessage('');setCabinet(c);setDate(d)}
+ fetch('/api/admin/appointments?cabinet='+cabinet+'&date='+date,{cache:'no-store'}).then(async r=>{if(r.status===401){location.assign('/login?lang=ru&next='+encodeURIComponent(location.pathname+location.search));return null}if(!r.ok)throw Error('Не удалось загрузить календарь.');return r.json()}).then((d:DayData|null)=>{if(active&&d){setData(d);setSchedule(d.schedule);setIntervals(d.intervals);resetDirty()}}).catch(e=>{if(active)setMessage(e.message)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[cabinet,date,revision])
+ function change(c:Cabinet,d:string){if(busy||dirty&&!window.confirm('Изменения расписания не сохранены. Продолжить?'))return;resetDirty();setMessage('');setCabinet(c);setDate(d)}
  async function save(payload:Record<string,unknown>){
    setBusy(true);setMessage('')
    try{const r=await fetch('/api/admin/appointments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,cabinet})})
      if(r.status===401){location.assign('/login?lang=ru&next='+encodeURIComponent(location.pathname+location.search));return}
      if(!r.ok)throw Error(r.status===409?'Время пересекается с другой записью этого кабинета.':r.status===400?'Проверьте введённые данные.':'Не удалось сохранить.')
-     setMessage('Сохранено');setDirty(false);setRevision(n=>n+1)
+     setMessage('Сохранено');resetDirty();setRevision(n=>n+1)
    }catch(e){setMessage(e instanceof Error?e.message:'Не удалось сохранить.')}finally{setBusy(false)}
  }
  const today=data?.today||rigaClock().date
@@ -40,19 +42,19 @@ export default function BookingAdmin(){
        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Рабочее расписание</h2><button type="button" className={btn} onClick={()=>setEditWeek(v=>!v)}>{editWeek?'Свернуть':'Настроить'}</button></div>
        <p className="text-sm">{data.schedule.enabled?'Онлайн-запись включена':'Онлайн-запись выключена'} · {data.schedule.duration} мин.</p>
        {editWeek&&<form className="space-y-3" onSubmit={e=>{e.preventDefault();void save({action:'schedule',schedule})}}>
-         <label className="flex items-center gap-2"><input type="checkbox" checked={schedule.enabled} disabled={busy} onChange={e=>{setDirty(true);setSchedule(s=>({...s,enabled:e.target.checked}))}}/>Разрешить онлайн-запись</label>
-         <label className="flex flex-wrap items-center gap-2 text-sm">Длительность визита<select value={schedule.duration} disabled={busy} onChange={e=>{setDirty(true);setSchedule(s=>({...s,duration:Number(e.target.value)}))}} className={input}>{Array.from({length:16},(_,i)=>(i+1)*15).map(n=><option key={n} value={n}>{n} мин.</option>)}</select></label>
-         <p className="text-xs opacity-70">Повторяется каждую неделю. Для перерыва добавьте два отдельных интервала.</p>
-         {schedule.week.map((v,i)=><div key={i} className="border-t pt-3"><p className="mb-2 font-semibold">{weekdays[i]}</p><Intervals value={v} disabled={busy} onChange={next=>{setDirty(true);setSchedule(s=>({...s,week:s.week.map((x,j)=>j===i?next:x)}))}}/></div>)}
-         <button disabled={busy||schedule.week.some(v=>!parseIntervals(v))} className={primary}>Сохранить неделю</button>
+         <label className="flex items-center gap-2"><input type="checkbox" checked={schedule.enabled} disabled={busy||dayDirty} onChange={e=>{setWeekDirty(true);setSchedule(s=>({...s,enabled:e.target.checked}))}}/>Разрешить онлайн-запись</label>
+         <label className="flex flex-wrap items-center gap-2 text-sm">Длительность визита<select value={schedule.duration} disabled={busy||dayDirty} onChange={e=>{setWeekDirty(true);setSchedule(s=>({...s,duration:Number(e.target.value)}))}} className={input}>{Array.from({length:16},(_,i)=>(i+1)*15).map(n=><option key={n} value={n}>{n} мин.</option>)}</select></label>
+         <p className="text-xs opacity-70">Повторяется каждую неделю. Для перерыва добавьте два отдельных интервала. Сохраните изменения недели перед правкой отдельного дня.</p>
+         {schedule.week.map((v,i)=><div key={i} className="border-t pt-3"><p className="mb-2 font-semibold">{weekdays[i]}</p><Intervals value={v} disabled={busy||dayDirty} onChange={next=>{setWeekDirty(true);setSchedule(s=>({...s,week:s.week.map((x,j)=>j===i?next:x)}))}}/></div>)}
+         <button disabled={busy||dayDirty||schedule.week.some(v=>!parseIntervals(v))} className={primary}>Сохранить неделю</button>
        </form>}
      </section>
      {data.pending.length>0&&<section className={box}><h2 className="mb-3 font-semibold">Новые заявки · {data.pending.length}</h2><div className="space-y-2">{data.pending.map(a=><div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><button type="button" onClick={()=>change(cabinet,a.date)} className="text-left text-sm underline">{a.date} {a.start} · {a.name}</button><button type="button" disabled={busy||dirty} onClick={()=>save({action:'confirmed',id:a.id})} className={primary}>Подтвердить</button></div>)}</div></section>}
      <section className={box+' space-y-3'}>
        <BookingCalendar month={date.slice(0,7)} locale="ru" selected={date} active={d=>d>=addDays(today,-90)&&d<=addDays(today,366)} onSelect={d=>change(cabinet,d)} onMonth={m=>change(cabinet,m===today.slice(0,7)?today:m+'-01')} min={addDays(today,-90).slice(0,7)} max={addDays(today,366).slice(0,7)} counts={data.counts}/>
        <h2 className="font-semibold">{date}</h2><p className="text-xs opacity-70">{data.custom!==null?'Индивидуальный график':'По шаблону недели'}. Записи не удаляются при изменении графика.</p>
-       <Intervals value={intervals} disabled={busy||date<today} onChange={v=>{setIntervals(v);setDirty(true)}}/>
-       <div className="flex flex-wrap gap-2"><button type="button" disabled={busy||date<today||!parseIntervals(intervals)} onClick={()=>save({action:'day',date,intervals})} className={primary}>Сохранить день</button><button type="button" disabled={busy||date<today} onClick={()=>save({action:'day',date,intervals:[]})} className={btn}>Закрыть день</button><button type="button" disabled={busy||date<today} onClick={()=>save({action:'day',date,intervals:null})} className={btn}>По шаблону</button></div>
+       <Intervals value={intervals} disabled={busy||weekDirty||date<today} onChange={v=>{setIntervals(v);setDayDirty(true)}}/>
+       <div className="flex flex-wrap gap-2"><button type="button" disabled={busy||weekDirty||date<today||!parseIntervals(intervals)} onClick={()=>save({action:'day',date,intervals})} className={primary}>Сохранить день</button><button type="button" disabled={busy||weekDirty||date<today} onClick={()=>save({action:'day',date,intervals:[]})} className={btn}>Закрыть день</button><button type="button" disabled={busy||weekDirty||date<today} onClick={()=>save({action:'day',date,intervals:null})} className={btn}>По шаблону</button></div>
      </section>
      <section className={box+' space-y-3'}>
        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Дневник записей</h2><button type="button" disabled={busy||dirty||date<today} onClick={()=>{setMoving(null);setManual(v=>!v)}} className={primary}>+ Запись</button></div>

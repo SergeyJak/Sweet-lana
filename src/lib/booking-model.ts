@@ -19,8 +19,9 @@ export function monthDays(month:string){
   return result
 }
 export function moveMonth(month:string,n:number){const d=new Date(month+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)}
+const rigaFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 export function rigaClock(now=Date.now()){
-  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now))
+  const parts=rigaFormatter.formatToParts(new Date(now))
   const p=(s:string)=>parts.find(x=>x.type===s)!.value
   return {date:p('year')+'-'+p('month')+'-'+p('day'),time:p('hour')+':'+p('minute')}
 }
@@ -59,4 +60,22 @@ export function bookingFields(value:Record<string,unknown>){
   const note=typeof value.note==='string'?value.note.trim():''
   if(!name||name.length>80||!/^\+?\d{7,15}$/.test(phone)||note.length>500||!['lv','ru','en'].includes(String(value.locale)))return null
   return {name,phone,note,locale:String(value.locale)}
+}
+
+// Reject nonexistent or ambiguous wall-clock times during DST changes.
+export function rigaInstant(date:string,time:string):number|null{
+  if(time==='24:00'){date=addDays(date,1);time='00:00'}
+  const naive=Date.parse(date+'T'+time+':00Z')
+  if(!Number.isFinite(naive))return null
+  const offsets=new Set<number>()
+  for(const delta of [-86400000,86400000]){
+    const probe=naive+delta,local=rigaClock(probe)
+    offsets.add(Date.parse(local.date+'T'+local.time+':00Z')-probe)
+  }
+  const matches=[...offsets].map(offset=>naive-offset).filter(t=>{const local=rigaClock(t);return local.date===date&&local.time===time})
+  return matches.length===1?matches[0]:null
+}
+export function validBookingTime(date:string,start:string,end:string,duration:number,earliest:number){
+  const a=rigaInstant(date,start),b=rigaInstant(date,end)
+  return a!==null&&b!==null&&a>=earliest&&b-a===duration*60000
 }
