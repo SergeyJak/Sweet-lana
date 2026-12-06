@@ -1,6 +1,6 @@
 import { NextRequest,NextResponse } from 'next/server'
 import { requireAdmin,allowedOrigin,boundedJson } from '@/lib/admin-request'
-import { bookingAdmin,saveSchedule,saveDay,createAppointment,updateAppointment,BookingError } from '@/lib/appointments'
+import { bookingAdmin,saveSchedule,saveScheduleSettings,saveDay,createAppointment,updateAppointment,BookingError } from '@/lib/appointments'
 import { isCabinet,isDate,rigaClock,addDays } from '@/lib/booking-model'
 export const dynamic='force-dynamic'
 const headers={'Cache-Control':'no-store'}
@@ -17,6 +17,7 @@ export async function POST(request:NextRequest){
   if(!v||!isCabinet(v.cabinet))return new Response(null,{status:400})
   try{
     if(v.action==='schedule')saveSchedule(v.cabinet,v.schedule)
+    else if(v.action==='settings')saveScheduleSettings(v.cabinet,v.settings)
     else if(v.action==='day'&&isDate(v.date))saveDay(v.cabinet,v.date,v.intervals)
     else if(v.action==='manual')createAppointment(v.cabinet,v,true)
     else if(['confirmed','cancelled','reschedule'].includes(String(v.action)))updateAppointment(v.cabinet,v)
