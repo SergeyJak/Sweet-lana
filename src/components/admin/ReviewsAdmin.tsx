@@ -9,6 +9,7 @@ export default function ReviewsAdmin() {
   const load = async () => {
     try {
       const res = await fetch('/api/admin/reviews', { cache: 'no-store' })
+      if (res.status === 401) { location.assign('/login?lang=ru&next='+encodeURIComponent(location.pathname+location.search)); return }
       if (!res.ok) throw new Error(res.status === 404 ? 'Reviews are disabled.' : 'Unable to load reviews.')
       setItems((await res.json()).reviews)
       setMessage('')
@@ -19,6 +20,7 @@ export default function ReviewsAdmin() {
     setBusy(true)
     try {
       const res = await fetch('/api/admin/reviews', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }) })
+      if (res.status === 401) { location.assign('/login?lang=ru&next='+encodeURIComponent(location.pathname+location.search)); return }
       if (!res.ok) throw new Error('Unable to update review.')
       await load()
     } catch { setMessage('Unable to update review.') } finally { setBusy(false) }
