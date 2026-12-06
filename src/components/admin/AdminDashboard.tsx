@@ -53,7 +53,7 @@ export default function AdminDashboard({initialSection='overview'}:{initialSecti
         </div>
       </dialog>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-7 lg:px-10 lg:py-10">
-        <div className="mb-5"><h1 className="text-2xl font-semibold text-[#33232b]">{active.label}</h1><p className="mt-1 text-sm text-[#78636d]">{active.description}</p></div>
+        <div className={section==='booking'?'sr-only lg:not-sr-only lg:mb-5':'mb-5'}><h1 className="text-2xl font-semibold text-[#33232b]">{active.label}</h1><p className="mt-1 text-sm text-[#78636d]">{active.description}</p></div>
         {section==='overview'?<TrafficDashboard/>:section==='reviews'?<ReviewsAdmin/>:section==='booking'?<BookingAdmin/>:<section className="rounded-2xl border border-[#ead6de] bg-white p-6"><p className="font-semibold">Запланировано</p><p className="mt-2 text-sm leading-6 text-[#78636d]">Раздел предусмотрен в структуре админки. Функциональность будет подключена на следующем этапе; текущие данные сайта не изменены.</p></section>}
       </main>
     </div>
