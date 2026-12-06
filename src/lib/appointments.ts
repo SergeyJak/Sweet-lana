@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { withAdminDb, adminDataDir } from '@/lib/admin-db'
 import { isAdminEnabled } from '@/lib/features'
 import { type DatabaseSync } from 'node:sqlite'
-import { type Cabinet,type Schedule,type Appointment,type Interval,emptySchedule,parseSchedule,parseIntervals,bookingFields,isDate,minutes,clock,weekday,monthDays,addDays,rigaClock,candidateSlots,validBookingTime,isBookingDuration,PENDING_HOLD_MS } from '@/lib/booking-model'
+import { type Cabinet,type Schedule,type Appointment,type Interval,emptySchedule,parseSchedule,parseIntervals,bookingFields,isDate,minutes,clock,weekday,monthDays,addDays,rigaClock,bookingWindows,validBookingTime,isVisitDuration,PENDING_HOLD_MS } from '@/lib/booking-model'
 
 export class BookingError extends Error{constructor(public status:number,message:string){super(message)}}
 const fail=(status:number,message:string):never=>{throw new BookingError(status,message)}
@@ -44,16 +44,24 @@ function busy(db:DatabaseSync,cabinet:Cabinet,date:string,except=''){
   return db.prepare("SELECT start,end FROM appointments WHERE cabinet=? AND date=? AND status IN ('pending','confirmed') AND id!=?").all(cabinet,date,except) as unknown as {start:string;end:string}[]
 }
 function inHorizon(date:string,now:number){const today=rigaClock(now).date;return date>=today&&date<=addDays(today,60)}
-function slots(db:DatabaseSync,cabinet:Cabinet,date:string,s:Schedule,now:number){
+function windows(db:DatabaseSync,cabinet:Cabinet,date:string,s:Schedule,now:number){
   if(!s.enabled||!inHorizon(date,now))return []
-  return candidateSlots(override(db,cabinet,date)??s.week[weekday(date)],s.duration,busy(db,cabinet,date)).filter(t=>validBookingTime(date,t,clock(minutes(t)+s.duration),s.duration,now+120*60000))
+  return bookingWindows(override(db,cabinet,date)??s.week[weekday(date)],s.duration,busy(db,cabinet,date)).filter(w=>validBookingTime(date,w.start,w.end,minutes(w.end,true)-minutes(w.start),now+120*60000))
 }
 export function availability(cabinet:Cabinet,month:string,now=Date.now()){
   return run(now,db=>{
     const s=config(db,cabinet),today=rigaClock(now).date,last=addDays(today,60)
     const days:Record<string,string[]>={}
-    if(s.enabled)for(const d of monthDays(month)){const times=slots(db,cabinet,d,s,now);if(times.length)days[d]=times}
-    return {enabled:s.enabled,today,last,duration:s.duration,days}
+    const slotDurations:Record<string,Record<string,number>>={}
+    if(s.enabled)for(const d of monthDays(month)){
+      const times=windows(db,cabinet,d,s,now)
+      if(times.length){
+        days[d]=times.map(w=>w.start)
+        const custom=times.map(w=>[w.start,minutes(w.end,true)-minutes(w.start)] as const).filter(([,n])=>n!==s.duration)
+        if(custom.length)slotDurations[d]=Object.fromEntries(custom)
+      }
+    }
+    return {enabled:s.enabled,today,last,duration:s.duration,days,slotDurations}
   })
 }
 export function bookingAdmin(cabinet:Cabinet,date:string,now=Date.now()){
@@ -78,16 +86,19 @@ export function saveDay(cabinet:Cabinet,date:string,value:unknown,now=Date.now()
 export function createAppointment(cabinet:Cabinet,v:Record<string,unknown>,manual=false,now=Date.now()){
   const fields=bookingFields(v),date=v.date,start=v.start
   if(!fields||!isDate(date)||typeof start!=='string'||minutes(start)<0||(!manual&&v.honeypot))return fail(400,'invalid_fields')
-  if(!manual&&!isBookingDuration(v.expectedDuration))return fail(400,'invalid_duration')
+  if(!manual&&!isVisitDuration(v.expectedDuration))return fail(400,'invalid_duration')
+  if(manual&&v.duration!==undefined&&!isVisitDuration(v.duration))return fail(400,'invalid_duration')
   return run(now,db=>{
     const s=config(db,cabinet)
-    if(!manual&&v.expectedDuration!==s.duration)fail(409,'duration_changed')
     if(manual&&(date<rigaClock(now).date||date>addDays(rigaClock(now).date,366)))fail(400,'invalid_date')
-    if(!manual&&!slots(db,cabinet,date,s,now).includes(start))fail(409,'unavailable')
-    const endMinute=minutes(start)+s.duration
+    const selected=manual?undefined:windows(db,cabinet,date,s,now).find(w=>w.start===start)
+    if(!manual&&!selected)return fail(409,'unavailable')
+    const duration=selected?minutes(selected.end,true)-minutes(start):isVisitDuration(v.duration)?v.duration:s.duration
+    if(!manual&&v.expectedDuration!==duration)fail(409,'duration_changed')
+    const endMinute=minutes(start)+duration
     if(endMinute>1440)fail(400,'invalid_time')
     const end=clock(endMinute)
-    if(!validBookingTime(date,start,end,s.duration,manual?now:now+120*60000))fail(400,'invalid_time')
+    if(!validBookingTime(date,start,end,duration,manual?now:now+120*60000))fail(400,'invalid_time')
     if(busy(db,cabinet,date).some(b=>b.start<end&&b.end>start))fail(409,'unavailable')
     if(!manual){
       const slot=Math.floor(now/600000)

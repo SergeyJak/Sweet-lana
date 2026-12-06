@@ -81,6 +81,27 @@ describe('booking calendar',()=>{
    expect(adminDateForMonth('2026-12','2026-12-06')).toBe('2026-12-06')
    expect(adminDateForMonth('2027-01','2026-12-06')).toBe('2027-01-01')
  })
+ it('publishes the true duration for a three-hour appointment and the leftover 15 minutes',()=>{
+   setup('imanta')
+   saveDay('imanta',date,[
+     {start:'11:45',end:'14:45',fixed:true},
+     {start:'14:45',end:'15:00',fixed:true},
+     {start:'15:00',end:'16:00',fixed:true},
+   ],now)
+   const result=availability('imanta','2026-12',now)
+   expect(result.days[date]).toEqual(['11:45','14:45','15:00'])
+   expect(result.slotDurations[date]).toEqual({'11:45':180,'14:45':15})
+   expect(()=>createAppointment('imanta',{...request,start:'11:45'},false,now)).toThrow('duration_changed')
+   createAppointment('imanta',{...request,start:'11:45',expectedDuration:180},false,now)
+   createAppointment('imanta',{...request,start:'14:45',expectedDuration:15},false,now)
+   expect(bookingAdmin('imanta',date,now).appointments.map(a=>[a.start,a.end])).toEqual([['11:45','14:45'],['14:45','15:00']])
+ })
+ it('allows a single three-hour manual booking while enforcing overlap',()=>{
+   setup('imanta')
+   createAppointment('imanta',{...request,duration:180},true,now)
+   expect(bookingAdmin('imanta',date,now).appointments[0].end).toBe('12:00')
+   expect(()=>createAppointment('imanta',{...request,start:'10:00'},true,now)).toThrow('unavailable')
+ })
  it('enforces exact lead time and rejects ambiguous or nonexistent Riga DST times',()=>{
    expect(rigaInstant('2027-03-28','03:30')).toBeNull()
    expect(rigaInstant('2027-10-31','03:30')).toBeNull()
