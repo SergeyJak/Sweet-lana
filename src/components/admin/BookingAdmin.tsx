@@ -2,7 +2,7 @@
 import {useEffect,useState,type FormEvent} from 'react'
 import BookingCalendar from '@/components/BookingCalendar'
 import BookingHoursEditor from '@/components/admin/BookingHoursEditor'
-import {BookingDurationField,BookingTimeField} from '@/components/admin/BookingTimePicker'
+import {BookingDurationField,BookingTimeField,bookingFieldLabel,bookingFieldSurface} from '@/components/admin/BookingTimePicker'
 import {type Cabinet,type Schedule,type Interval,type Appointment,emptySchedule,rigaClock,addDays,parseIntervals,adminDateForMonth,weekday} from '@/lib/booking-model'
 type DayData={schedule:Schedule;custom:Interval[]|null;intervals:Interval[];appointments:Appointment[];pending:Appointment[];counts:Record<string,number>;today:string}
 const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
@@ -11,6 +11,18 @@ const box='rounded-xl border border-[#ead6de] bg-white p-4'
 const btn='min-h-11 rounded-lg border border-[#d9bac9] px-3 py-2 text-sm disabled:opacity-40'
 const primary='min-h-11 rounded-lg bg-[#633b51] px-4 py-2 text-sm font-medium text-white disabled:opacity-40'
 const input='min-h-11 min-w-0 rounded-lg border px-3 text-base'
+function BookingDateField({initial,today,disabled}:{initial:string;today:string;disabled:boolean}){
+ const [value,setValue]=useState(initial)
+ return <label className="block min-w-0">
+   <span className={bookingFieldLabel}>Дата</span>
+   <span data-testid="manual-date-field" className={bookingFieldSurface+' relative justify-between gap-1 focus-within:ring-2 focus-within:ring-[#633b51] '+(disabled?'opacity-45':'')}>
+     <span aria-hidden="true" className="whitespace-nowrap">{value?value.split('-').reverse().join('.'):'Выбрать'}</span>
+     <span aria-hidden="true" className="text-[#927587]">⌄</span>
+     <input type="date" aria-label="Дата" name="date" value={value} onChange={e=>setValue(e.target.value)} min={today} max={addDays(today,366)} required disabled={disabled}
+       className="absolute inset-0 h-full w-full min-w-0 cursor-pointer opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full"/>
+   </span>
+ </label>
+}
 export default function BookingAdmin(){
  const [cabinet,setCabinet]=useState<Cabinet>('imanta'),[date,setDate]=useState(()=>rigaClock().date),[data,setData]=useState<DayData|null>(null),[schedule,setSchedule]=useState(emptySchedule),[intervals,setIntervals]=useState<Interval[]>([]),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[message,setMessage]=useState(''),[editWeek,setEditWeek]=useState(false),[manual,setManual]=useState(false),[moving,setMoving]=useState<Appointment|null>(null)
  const [weekDirty,setWeekDirty]=useState(false),[dayDirty,setDayDirty]=useState(false)
@@ -66,9 +78,20 @@ export default function BookingAdmin(){
        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Дневник записей</h2><button type="button" disabled={busy||dirty||date<today} onClick={()=>{setMoving(null);setManual(v=>!v)}} className={primary}>+ Запись</button></div>
        {data.appointments.length===0&&<p className="text-sm opacity-70">Записей нет.</p>}
        {data.appointments.map(a=><article key={a.id} className="space-y-2 rounded-lg border p-3"><div className="flex flex-wrap justify-between gap-2"><strong>{a.start}–{a.end} · {a.name}</strong><span className="text-xs">{statusLabels[a.status]}</span></div><a href={'tel:'+a.phone} className="text-sm underline">{a.phone}</a>{a.note&&<p className="whitespace-pre-wrap break-words text-sm">{a.note}</p>}{(a.status==='pending'||a.status==='confirmed')&&<div className="flex flex-wrap gap-2">{a.status==='pending'&&<button type="button" disabled={busy||dirty} onClick={()=>save({action:'confirmed',id:a.id})} className={primary}>Подтвердить</button>}<button type="button" disabled={busy||dirty} onClick={()=>{setManual(false);setMoving(a)}} className={btn}>Перенести</button><button type="button" disabled={busy||dirty} onClick={()=>{if(window.confirm('Отменить запись?'))void save({action:'cancelled',id:a.id})}} className={btn}>Отменить</button></div>}</article>)}
-       {(manual||moving)&&<form key={moving?.id||'manual'} onSubmit={appointmentForm} className="space-y-3 border-t pt-4"><h3 className="font-semibold">{moving?'Перенести: '+moving.name:'Ручная запись'}</h3><div className="flex flex-wrap gap-2"><label className="text-sm">Дата<input type="date" name="date" defaultValue={moving?.date||date} min={today} max={addDays(today,366)} required className={'block '+input}/></label><BookingTimeField label="Время" name="start" initial={moving?.start||'09:00'} disabled={busy||dirty}/></div>
-       {!moving&&<><BookingDurationField label="Длительность визита" name="duration" initial={data.schedule.duration} disabled={busy||dirty}/><label className="block text-sm">Имя<input name="name" required maxLength={80} className={'block w-full '+input}/></label><label className="block text-sm">Телефон<input name="phone" required type="tel" maxLength={24} className={'block w-full '+input}/></label><label className="block text-sm">Комментарий<textarea name="note" maxLength={500} rows={2} className="block w-full rounded-lg border p-3"/></label></>}
-       <div className="flex gap-2"><button disabled={busy||dirty} className={primary}>Сохранить</button><button type="button" onClick={()=>{setMoving(null);setManual(false)}} className={btn}>Закрыть</button></div></form>}
+       {(manual||moving)&&<form key={moving?.id||'manual'} onSubmit={appointmentForm} aria-label={moving?'Перенос записи':'Ручная запись'} className="space-y-4 border-t border-[#ead6de] pt-4 font-sans">
+         <h3 className="font-sans text-base font-semibold">{moving?'Перенести: '+moving.name:'Ручная запись'}</h3>
+         <div className={'grid grid-cols-2 items-start gap-2 sm:gap-3 '+(moving?'':'sm:grid-cols-3')}>
+           <BookingDateField initial={moving?.date||date} today={today} disabled={busy||dirty}/>
+           <BookingTimeField stacked label="Время" name="start" initial={moving?.start||'09:00'} disabled={busy||dirty}/>
+           {!moving&&<div className="col-span-2 min-w-0 sm:col-span-1"><BookingDurationField stacked label="Длительность" name="duration" initial={data.schedule.duration} disabled={busy||dirty}/></div>}
+         </div>
+         {!moving&&<div className="grid gap-3 sm:grid-cols-2">
+           <label className="block min-w-0"><span className={bookingFieldLabel}>Имя</span><input name="name" required maxLength={80} autoComplete="name" className={bookingFieldSurface+' font-normal text-[#33232b]'}/></label>
+           <label className="block min-w-0"><span className={bookingFieldLabel}>Телефон</span><input name="phone" required type="tel" maxLength={24} autoComplete="tel" className={bookingFieldSurface+' font-normal text-[#33232b]'}/></label>
+           <label className="block min-w-0 sm:col-span-2"><span className={bookingFieldLabel}>Комментарий <span className="font-normal text-[#78636d]">(необязательно)</span></span><textarea name="note" maxLength={500} rows={2} className="block min-h-16 w-full resize-y rounded-xl border border-[#dfcbd5] bg-white p-2.5 text-base"/></label>
+         </div>}
+         <div className="flex flex-wrap gap-2"><button disabled={busy||dirty} className={primary}>Сохранить</button><button type="button" onClick={()=>{setMoving(null);setManual(false)}} className={btn}>Закрыть</button></div>
+       </form>}
      </section>
      <p className="text-xs opacity-70">Часовой пояс Риги. Запись за 2 часа, на 60 дней вперёд. Кабинеты независимы. Уведомления пока не отправляются.</p>
    </>}

@@ -99,3 +99,39 @@ test('day hours can be opened in one tap, paused and moved without shifting neig
     {start:'11:45',end:'14:45',fixed:true},{start:'15:00',end:'16:00',fixed:true},
     {start:'16:00',end:'17:00',fixed:true},{start:'17:00',end:'18:00',fixed:true}]}])
 })
+
+test('manual booking keeps date and time aligned and submits edited values',async({page},info)=>{
+  if(info.project.name==='mobile-chrome')await page.setViewportSize({width:320,height:680})
+  const {addDays,rigaClock}=await import('../../src/lib/booking-model')
+  const today=rigaClock().date,next=addDays(today,1)
+  const posted:unknown[]=[]
+  await page.route('**/api/admin/appointments**',async r=>{
+    if(r.request().method()==='POST'){posted.push(r.request().postDataJSON());return r.fulfill({json:{ok:true}})}
+    return r.fulfill({json:{today,custom:[],intervals:[],schedule:{enabled:false,duration:60,week:Array.from({length:7},()=>[])},appointments:[],pending:[],counts:{}}})
+  })
+  await page.goto('/admin?section=booking')
+  await page.getByRole('button',{name:'+ Запись',exact:true}).click()
+  const form=page.getByRole('form',{name:'Ручная запись'})
+  const date=form.getByLabel('Дата',{exact:true})
+  const time=form.getByRole('button',{name:'Время: 09:00',exact:true})
+  await expect(form).toBeVisible()
+  const [a,b]=await Promise.all([form.getByTestId('manual-date-field').boundingBox(),time.boundingBox()])
+  expect(a&&b&&Math.abs(a.y-b.y)<2&&Math.abs(a.height-b.height)<2&&Math.abs(a.width-b.width)<7).toBeTruthy()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth))
+  await date.fill(next)
+  await time.click()
+  // The chosen date does not change while editing time or duration.
+  const timePicker=page.getByRole('dialog',{name:'Время',exact:true})
+  await timePicker.getByRole('button',{name:'09:15',exact:true}).click()
+  await timePicker.getByRole('button',{name:'Готово',exact:true}).click()
+  await expect(date).toHaveValue(next)
+  await form.getByRole('button',{name:'Длительность: 1 ч',exact:true}).click()
+  const durationPicker=page.getByRole('dialog',{name:'Длительность',exact:true})
+  await durationPicker.getByRole('button',{name:'3 ч',exact:true}).click()
+  await durationPicker.getByRole('button',{name:'Готово',exact:true}).click()
+  await form.getByLabel('Имя',{exact:true}).fill('Тестовый клиент')
+  await form.getByLabel('Телефон',{exact:true}).fill('+37120000000')
+  await form.getByRole('button',{name:'Сохранить',exact:true}).click()
+  await expect(page.getByText('Сохранено',{exact:true})).toBeVisible()
+  expect(posted).toEqual([{action:'manual',cabinet:'imanta',date:next,start:'09:15',duration:180,locale:'ru',name:'Тестовый клиент',phone:'+37120000000',note:''}])
+})

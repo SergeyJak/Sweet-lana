@@ -3,6 +3,8 @@
 import {useEffect,useId,useRef,useState,type ReactNode,type RefObject} from 'react'
 import {clock,minutes} from '@/lib/booking-model'
 
+export const bookingFieldLabel='mb-1.5 block text-sm font-medium leading-5 text-[#594752]'
+export const bookingFieldSurface='flex h-12 min-h-12 w-full min-w-0 items-center rounded-xl border border-[#dfcbd5] bg-white px-2.5 text-left text-sm font-semibold tabular-nums text-[#633b51] sm:px-3'
 const field='flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-[#dfcbd5] bg-white px-3 text-left text-sm font-semibold tabular-nums disabled:opacity-45'
 const ROW_PX=48
 const SCROLL_PADDING=ROW_PX*2
@@ -86,8 +88,8 @@ export function DurationWheel({value,onChange,max=480}:{value:number;onChange:(m
   return <ScrollWheel value={value} options={options} onChange={onChange} label="Длительность" format={visitLength}/>
 }
 
-export function BookingTimeField({label,dialogTitle=label,value,onChange,disabled=false,allowEnd=false,name,initial='09:00'}:{
-  label:string;dialogTitle?:string;value?:string;onChange?:(value:string)=>void;disabled?:boolean;allowEnd?:boolean;name?:string;initial?:string
+export function BookingTimeField({label,stacked=false,dialogTitle=label,value,onChange,disabled=false,allowEnd=false,name,initial='09:00'}:{
+  label:string;stacked?:boolean;dialogTitle?:string;value?:string;onChange?:(value:string)=>void;disabled?:boolean;allowEnd?:boolean;name?:string;initial?:string
 }){
   const [uncontrolled,setUncontrolled]=useState(initial)
   const current=value??uncontrolled
@@ -96,9 +98,10 @@ export function BookingTimeField({label,dialogTitle=label,value,onChange,disable
   const [opened,setOpened]=useState(false)
   function apply(){const t=clock(draft);setUncontrolled(t);onChange?.(t);dialog.current?.close()}
   return <div className="min-w-0">
+    {stacked&&<span className={bookingFieldLabel}>{label}</span>}
     {name&&<input type="hidden" name={name} value={current}/>}
-    <button type="button" aria-label={label+': '+current} disabled={disabled} onClick={()=>{setDraft(Math.max(0,minutes(current,allowEnd)));setOpened(true);dialog.current?.showModal()}} className={field}>
-      <span className="min-w-0">{label}</span><span className="shrink-0 text-[#633b51]">{current}</span>
+    <button type="button" aria-label={label+': '+current} disabled={disabled} onClick={()=>{setDraft(Math.max(0,minutes(current,allowEnd)));setOpened(true);dialog.current?.showModal()}} className={stacked?bookingFieldSurface+' justify-between gap-1':field}>
+      {!stacked&&<span className="min-w-0">{label}</span>}<span className="shrink-0 text-[#633b51]">{current}</span>{stacked&&<span aria-hidden="true" className="ml-1 text-[#927587]">⌄</span>}
     </button>
     <BookingPickerDialog title={dialogTitle} dialog={dialog} canApply={!disabled&&draft>=0&&(draft<1440||allowEnd)} onApply={apply} onClose={()=>setOpened(false)}>
       {opened&&<TimeWheel value={draft} onChange={setDraft} allowEnd={allowEnd}/>}
@@ -106,17 +109,18 @@ export function BookingTimeField({label,dialogTitle=label,value,onChange,disable
   </div>
 }
 
-export function BookingDurationField({label,value,onChange,initial=60,name,disabled=false,max=480}:{
-  label:string;value?:number;onChange?:(n:number)=>void;initial?:number;name?:string;disabled?:boolean;max?:number
+export function BookingDurationField({label,stacked=false,value,onChange,initial=60,name,disabled=false,max=480}:{
+  label:string;stacked?:boolean;value?:number;onChange?:(n:number)=>void;initial?:number;name?:string;disabled?:boolean;max?:number
 }){
   const [uncontrolled,setUncontrolled]=useState(initial),[draft,setDraft]=useState(initial)
   const current=value??uncontrolled
   const [opened,setOpened]=useState(false)
   const dialog=useRef<HTMLDialogElement>(null)
   return <div className="min-w-0">
+    {stacked&&<span className={bookingFieldLabel}>{label}</span>}
     {name&&<input type="hidden" name={name} value={current}/>}
-    <button type="button" aria-label={label+': '+visitLength(current)} disabled={disabled} onClick={()=>{setDraft(current);setOpened(true);dialog.current?.showModal()}} className={field}>
-      <span className="min-w-0">{label}</span><span className="shrink-0 text-[#633b51]">{visitLength(current)}</span>
+    <button type="button" aria-label={label+': '+visitLength(current)} disabled={disabled} onClick={()=>{setDraft(current);setOpened(true);dialog.current?.showModal()}} className={stacked?bookingFieldSurface+' justify-between gap-1':field}>
+      {!stacked&&<span className="min-w-0">{label}</span>}<span className="shrink-0 text-[#633b51]">{visitLength(current)}</span>{stacked&&<span aria-hidden="true" className="ml-1 text-[#927587]">⌄</span>}
     </button>
     <BookingPickerDialog title={label} dialog={dialog} canApply={!disabled&&draft>=15&&draft<=max} onApply={()=>{setUncontrolled(draft);onChange?.(draft);dialog.current?.close()}} onClose={()=>setOpened(false)}>
       {opened&&<DurationWheel value={draft} onChange={setDraft} max={max}/>}
