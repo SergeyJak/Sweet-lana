@@ -3,7 +3,7 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {emptySchedule,weekday,parseIntervals,rigaInstant,validBookingTime,PENDING_HOLD_MS,adminDateForMonth} from '@/lib/booking-model'
-import {availability,saveSchedule,saveDay,createAppointment,bookingAdmin,updateAppointment} from '@/lib/appointments'
+import {availability,saveSchedule,saveScheduleSettings,saveDay,createAppointment,bookingAdmin,updateAppointment} from '@/lib/appointments'
 const now=Date.parse('2026-12-06T08:00:00Z'),date='2026-12-07'
 let dir:string
 beforeEach(()=>{dir=mkdtempSync(join(tmpdir(),'booking-'));vi.stubEnv('ADMIN_DATA_DIR',dir)})
@@ -115,4 +115,19 @@ describe('booking calendar',()=>{
    expect(()=>createAppointment('imanta',{...request,date:'2026-12-01'},false,now)).toThrow('unavailable')
    expect(()=>createAppointment('imanta',{...request,date:'2027-03-01'},false,now)).toThrow('unavailable')
  })
+})
+
+it('patches cabinet settings without removing weekly or date-specific hours',()=>{
+  setup('imanta')
+  setup('center')
+  const original=bookingAdmin('imanta',date,now).schedule
+  saveDay('imanta',date,[{start:'10:00',end:'11:00',fixed:true}],now)
+  saveScheduleSettings('imanta',{enabled:false},now)
+  saveScheduleSettings('imanta',{duration:90},now)
+  expect(bookingAdmin('imanta',date,now)).toMatchObject({
+    schedule:{enabled:false,duration:90,week:original.week},
+    custom:[{start:'10:00',end:'11:00',fixed:true}],
+  })
+  expect(bookingAdmin('center',date,now).schedule).toEqual(original)
+  expect(()=>saveScheduleSettings('imanta',{week:[]},now)).toThrow('invalid_schedule')
 })

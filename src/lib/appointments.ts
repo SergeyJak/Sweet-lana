@@ -77,6 +77,17 @@ export function saveSchedule(cabinet:Cabinet,value:unknown,now=Date.now()){
   const s=parseSchedule(value);if(!s)fail(400,'invalid_schedule')
   return run(now,db=>{db.prepare('INSERT INTO appointment_settings VALUES (?,?) ON CONFLICT(cabinet) DO UPDATE SET config=excluded.config').run(cabinet,JSON.stringify(s));return s})
 }
+export function saveScheduleSettings(cabinet:Cabinet,value:unknown,now=Date.now()){
+  if(!value||typeof value!=='object'||Array.isArray(value))return fail(400,'invalid_schedule')
+  const patch=value as Record<string,unknown>,keys=Object.keys(patch)
+  if(!keys.length||keys.some(k=>k!=='enabled'&&k!=='duration'))return fail(400,'invalid_schedule')
+  return run(now,db=>{
+    const s=parseSchedule({...config(db,cabinet),...patch})
+    if(!s)return fail(400,'invalid_schedule')
+    db.prepare('INSERT INTO appointment_settings VALUES (?,?) ON CONFLICT(cabinet) DO UPDATE SET config=excluded.config').run(cabinet,JSON.stringify(s))
+    return s
+  })
+}
 export function saveDay(cabinet:Cabinet,date:string,value:unknown,now=Date.now()){
   if(!isDate(date)||date<rigaClock(now).date||date>addDays(rigaClock(now).date,366))fail(400,'invalid_date')
   const intervals=value===null?null:parseIntervals(value)

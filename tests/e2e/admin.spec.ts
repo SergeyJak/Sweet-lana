@@ -44,16 +44,23 @@ test('day hours can be opened in one tap, paused and moved without shifting neig
   const {rigaClock}=await import('../../src/lib/booking-model')
   const today=rigaClock().date
   const posted:unknown[]=[]
+  let intervals:import('../../src/lib/booking-model').Interval[]=[]
+  let rejectNext=false
   await page.route('**/api/admin/appointments**',async r=>{
     if(r.request().method()==='POST'){
-      posted.push(r.request().postDataJSON())
+      const payload=r.request().postDataJSON()
+      posted.push(payload)
+      if(rejectNext){rejectNext=false;return r.fulfill({status:503,json:{error:'unavailable'}})}
+      intervals=payload.intervals
       return r.fulfill({json:{ok:true}})
     }
-    return r.fulfill({json:{today,custom:[],intervals:[],schedule:{enabled:true,duration:60,week:Array.from({length:7},()=>[])},appointments:[],pending:[],counts:{}}})
+    return r.fulfill({json:{today,custom:intervals,intervals,schedule:{enabled:true,duration:60,week:Array.from({length:7},()=>[])},appointments:[],pending:[],counts:{}}})
   })
   await page.goto('/admin?section=booking')
   await expect(page.getByRole('button',{name:today,exact:true})).toBeVisible()
-  await page.getByText('Выставить часы дня',{exact:true}).click()
+  await expect(page.getByText('Рабочее расписание',{exact:true})).toHaveCount(0)
+  await expect(page.getByRole('region',{name:'Окна приёма'})).toHaveCount(0)
+  await page.getByRole('button',{name:today,exact:true}).click()
   const editor=page.getByRole('region',{name:'Окна приёма'})
   await editor.getByText('Границы шаблона',{exact:true}).click()
   await editor.getByRole('button',{name:'С: 09:00',exact:true}).click()
@@ -73,6 +80,11 @@ test('day hours can be opened in one tap, paused and moved without shifting neig
   await templatePicker.getByRole('button',{name:'Готово',exact:true}).click()
   await editor.getByRole('button',{name:'Открыть все часы'}).click()
   await expect(editor.getByRole('switch',{checked:true})).toHaveCount(9)
+  expect(posted).toHaveLength(1)
+  rejectNext=true
+  await editor.getByRole('switch',{name:'Окно 12:00–13:00',exact:true}).click()
+  await expect(page.getByRole('status')).toHaveText('Не удалось сохранить.')
+  await expect(editor.getByRole('switch',{name:'Окно 12:00–13:00',exact:true})).toHaveAttribute('aria-checked','true')
   await editor.getByRole('switch',{name:'Окно 12:00–13:00',exact:true}).click()
   await expect(editor.getByRole('switch',{name:'Окно 12:00–13:00',exact:true})).toHaveAttribute('aria-checked','false')
   await editor.getByRole('button',{name:'Изменить 11:00–12:00'}).click()
@@ -92,12 +104,17 @@ test('day hours can be opened in one tap, paused and moved without shifting neig
   await expect(editor.getByRole('switch',{name:'Окно 15:00–16:00',exact:true})).toHaveAttribute('aria-checked','true')
   await editor.getByRole('switch',{name:'Окно 14:45–15:00',exact:true}).click()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth))
-  await page.getByRole('button',{name:'Сохранить день',exact:true}).click()
+  await expect(page.getByRole('button',{name:'Сохранить день',exact:true})).toHaveCount(0)
   await expect(page.getByText('Сохранено',{exact:true})).toBeVisible()
-  expect(posted).toEqual([{action:'day',cabinet:'imanta',date:today,intervals:[
+  expect(posted).toHaveLength(5)
+  expect(posted[posted.length-1]).toEqual({action:'day',cabinet:'imanta',date:today,intervals:[
     {start:'09:00',end:'10:00',fixed:true},{start:'10:00',end:'11:00',fixed:true},
     {start:'11:45',end:'14:45',fixed:true},{start:'15:00',end:'16:00',fixed:true},
-    {start:'16:00',end:'17:00',fixed:true},{start:'17:00',end:'18:00',fixed:true}]}])
+    {start:'16:00',end:'17:00',fixed:true},{start:'17:00',end:'18:00',fixed:true}]})
+  await page.reload()
+  await page.getByRole('button',{name:today,exact:true}).click()
+  await expect(editor.getByRole('switch',{name:'Окно 11:45–14:45',exact:true})).toHaveAttribute('aria-checked','true')
+  await expect(editor.getByRole('switch',{name:'Окно 14:45–15:00',exact:true})).toHaveAttribute('aria-checked','false')
 })
 
 test('manual booking keeps date and time aligned and submits edited values',async({page},info)=>{
