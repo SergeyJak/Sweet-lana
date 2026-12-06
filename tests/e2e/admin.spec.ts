@@ -38,3 +38,64 @@ test('mobile drawer closes outside, on Escape and on selection',async({page},inf
   await expect(page.getByRole('heading',{level:1})).toHaveText('Отзывы')
   await expect(menu).toHaveAttribute('aria-expanded','false')
 })
+
+test('day hours can be opened in one tap, paused and moved without shifting neighboring windows',async({page},info)=>{
+  if(info.project.name==='mobile-chrome')await page.setViewportSize({width:320,height:680})
+  const {rigaClock}=await import('../../src/lib/booking-model')
+  const today=rigaClock().date
+  const posted:unknown[]=[]
+  await page.route('**/api/admin/appointments**',async r=>{
+    if(r.request().method()==='POST'){
+      posted.push(r.request().postDataJSON())
+      return r.fulfill({json:{ok:true}})
+    }
+    return r.fulfill({json:{today,custom:[],intervals:[],schedule:{enabled:true,duration:60,week:Array.from({length:7},()=>[])},appointments:[],pending:[],counts:{}}})
+  })
+  await page.goto('/admin?section=booking')
+  await expect(page.getByRole('button',{name:today,exact:true})).toBeVisible()
+  await page.getByText('Выставить часы дня',{exact:true}).click()
+  const editor=page.getByRole('region',{name:'Окна приёма'})
+  await editor.getByText('Границы шаблона',{exact:true}).click()
+  await editor.getByRole('button',{name:'С: 09:00',exact:true}).click()
+  const templatePicker=page.getByRole('dialog',{name:'Начало работы',exact:true})
+  const templateWheel=templatePicker.getByRole('group',{name:'Время',exact:true})
+  await expect(templateWheel.getByRole('button',{name:'09:00',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect.poll(()=>templateWheel.evaluate(el=>{
+    const active=el.querySelector('[aria-pressed=true]')?.getBoundingClientRect(), track=el.getBoundingClientRect()
+    return active?Math.abs((active.top+active.bottom-track.top-track.bottom)/2):Infinity
+  })).toBeLessThan(3)
+  await templateWheel.evaluate(el=>{el.scrollTop+=48})
+  await expect(templateWheel.getByRole('button',{name:'09:15',exact:true})).toHaveAttribute('aria-pressed','true')
+  await templatePicker.getByRole('button',{name:'Готово',exact:true}).click()
+  await expect(editor.getByRole('button',{name:'С: 09:15',exact:true})).toBeVisible()
+  await editor.getByRole('button',{name:'С: 09:15',exact:true}).click()
+  await templateWheel.getByRole('button',{name:'09:00',exact:true}).click()
+  await templatePicker.getByRole('button',{name:'Готово',exact:true}).click()
+  await editor.getByRole('button',{name:'Открыть все часы'}).click()
+  await expect(editor.getByRole('switch',{checked:true})).toHaveCount(9)
+  await editor.getByRole('switch',{name:'Окно 12:00–13:00',exact:true}).click()
+  await expect(editor.getByRole('switch',{name:'Окно 12:00–13:00',exact:true})).toHaveAttribute('aria-checked','false')
+  await editor.getByRole('button',{name:'Изменить 11:00–12:00'}).click()
+  const dialog=page.getByRole('dialog',{name:'Изменить окно'})
+  await expect(dialog.getByRole('group',{name:'Время',exact:true})).toBeVisible()
+  await dialog.getByRole('button',{name:'Изменить длительность'}).click()
+  const durationWheel=dialog.getByRole('group',{name:'Длительность',exact:true})
+  await expect(dialog.getByRole('group',{name:'Время',exact:true})).toHaveCount(0)
+  await durationWheel.getByRole('button',{name:'3 ч',exact:true}).click()
+  await dialog.getByRole('button',{name:'Изменить начало'}).click()
+  await dialog.getByRole('group',{name:'Время',exact:true}).getByRole('button',{name:'11:45',exact:true}).click()
+  await expect(dialog.getByText('11:45–14:45',{exact:true})).toBeVisible()
+  await dialog.getByRole('button',{name:'Применить к этому окну'}).click()
+  await expect(editor.getByRole('switch',{name:'Окно 11:45–14:45',exact:true})).toHaveAttribute('aria-checked','true')
+  await expect(editor.getByRole('switch',{name:'Окно 14:45–15:00',exact:true})).toHaveAttribute('aria-checked','true')
+  await expect(editor.getByRole('switch',{name:'Окно 13:00–14:00',exact:true})).toHaveCount(0)
+  await expect(editor.getByRole('switch',{name:'Окно 15:00–16:00',exact:true})).toHaveAttribute('aria-checked','true')
+  await editor.getByRole('switch',{name:'Окно 14:45–15:00',exact:true}).click()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth))
+  await page.getByRole('button',{name:'Сохранить день',exact:true}).click()
+  await expect(page.getByText('Сохранено',{exact:true})).toBeVisible()
+  expect(posted).toEqual([{action:'day',cabinet:'imanta',date:today,intervals:[
+    {start:'09:00',end:'10:00',fixed:true},{start:'10:00',end:'11:00',fixed:true},
+    {start:'11:45',end:'14:45',fixed:true},{start:'15:00',end:'16:00',fixed:true},
+    {start:'16:00',end:'17:00',fixed:true},{start:'17:00',end:'18:00',fixed:true}]}])
+})

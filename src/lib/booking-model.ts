@@ -1,8 +1,11 @@
 export type Cabinet='imanta'|'center'
-export type Interval={start:string;end:string}
+export type Interval={start:string;end:string;fixed?:true}
 export type Schedule={enabled:boolean;duration:number;week:Interval[][]}
 export type Appointment={id:string;cabinet:Cabinet;date:string;start:string;end:string;name:string;phone:string;note:string;locale:string;status:'pending'|'confirmed'|'cancelled'|'expired'}
 export const PENDING_HOLD_MS=24*60*60*1000
+export function isVisitDuration(value:unknown):value is number{
+  return typeof value==='number'&&Number.isInteger(value)&&value>=15&&value<=480
+}
 export function isBookingDuration(value:unknown):value is number{
   return typeof value==='number'&&Number.isInteger(value)&&value>=15&&value<=240&&value%15===0
 }
@@ -41,11 +44,12 @@ export function minutes(v:unknown,allowEnd=false){
 }
 export function clock(n:number){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 export function parseIntervals(value:unknown):Interval[]|null{
-  if(!Array.isArray(value)||value.length>8)return null
+  if(!Array.isArray(value)||value.length>96)return null
   const out:Interval[]=[]
   for(const item of value){
     if(!item||typeof item!=='object'||minutes(item.start)<0||minutes(item.end,true)<=minutes(item.start))return null
-    out.push({start:item.start,end:item.end})
+    if(item.fixed!==undefined&&(item.fixed!==true||!isVisitDuration(minutes(item.end,true)-minutes(item.start))))return null
+    out.push(item.fixed===true?{start:item.start,end:item.end,fixed:true}:{start:item.start,end:item.end})
   }
   out.sort((a,b)=>a.start.localeCompare(b.start))
   return out.some((v,i)=>i>0&&out[i-1].end>v.start)?null:out
@@ -57,12 +61,20 @@ export function parseSchedule(value:unknown):Schedule|null{
   const week=v.week.map(parseIntervals)
   return week.some(x=>x===null)?null:{enabled:v.enabled,duration:v.duration,week:week as Interval[][]}
 }
-export function candidateSlots(intervals:Interval[],duration:number,busy:{start:string;end:string}[]){
-  const slots:string[]=[]
-  for(const interval of intervals)for(let start=minutes(interval.start);start+duration<=minutes(interval.end,true);start+=duration){
-    if(!busy.some(b=>minutes(b.start)<start+duration&&minutes(b.end,true)>start))slots.push(clock(start))
+export function bookingWindows(intervals:Interval[],duration:number,busy:{start:string;end:string}[]=[]):Interval[]{
+  const slots:Interval[]=[]
+  for(const interval of intervals){
+    const from=minutes(interval.start),to=minutes(interval.end,true)
+    const length=interval.fixed?to-from:duration
+    if(from<0||!isVisitDuration(length))continue
+    for(let start=from;start+length<=to;start+=length){
+      if(!busy.some(b=>minutes(b.start)<start+length&&minutes(b.end,true)>start))slots.push({start:clock(start),end:clock(start+length)})
+    }
   }
   return slots
+}
+export function candidateSlots(intervals:Interval[],duration:number,busy:{start:string;end:string}[]){
+  return bookingWindows(intervals,duration,busy).map(w=>w.start)
 }
 export function bookingFields(value:Record<string,unknown>){
   const name=typeof value.name==='string'?value.name.trim():''
