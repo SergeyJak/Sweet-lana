@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
+import { GOOGLE_REVIEW_EXCERPTS } from '@/content/site'
 import { parseReview } from '@/lib/review-input'
 import { googleReviews, publishedReviews, reviewsEnabled, reviewSubmissionEnabled, submitReview } from '@/lib/client-reviews'
 
 export const dynamic = 'force-dynamic'
 const headers = { 'Cache-Control': 'no-store' }
 export async function GET() {
-  if (!reviewsEnabled()) return NextResponse.json({ reviews: [], enabled: false }, { headers })
+  if (!reviewsEnabled()) return NextResponse.json({ reviews: [], googleReviews: GOOGLE_REVIEW_EXCERPTS, enabled: false }, { headers })
   try {
     return NextResponse.json({ reviews: await publishedReviews(), googleReviews: googleReviews(), enabled: reviewSubmissionEnabled() }, { headers })
   } catch {

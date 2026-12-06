@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, type FormEvent } from 'react'
-import { GOOGLE_REVIEW_COPY, GOOGLE_REVIEW_EXCERPTS } from '@/content/site'
+import { GOOGLE_REVIEW_COPY, type GoogleReviewExcerpt } from '@/content/site'
 import { BUSINESS } from '@/lib/business'
 import type { PublicReview } from '@/lib/review-input'
 type Locale = 'ru' | 'lv' | 'en'
@@ -15,7 +15,7 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
   const t = GOOGLE_REVIEW_COPY[locale], c = copy[locale]
   const translated = { ru: 'Переведено Google с латышского', lv: 'Google tulkojums no latviešu valodas', en: 'Translated from Latvian by Google' }[locale]
   const [reviews, setReviews] = useState<PublicReview[]>([])
-  const [google, setGoogle] = useState(GOOGLE_REVIEW_EXCERPTS)
+  const [google, setGoogle] = useState<GoogleReviewExcerpt[]>([])
   const [enabled, setEnabled] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState(false)
