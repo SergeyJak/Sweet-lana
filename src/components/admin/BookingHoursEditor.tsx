@@ -1,10 +1,11 @@
 'use client'
 
 import {useEffect,useRef,useState} from 'react'
-import {clock,minutes,parseIntervals,type Interval} from '@/lib/booking-model'
-import {choicesAround,DEFAULT_HOURS,toHourSlots,fromHourSlots,canPlace,overlaps,sameSlot,remainder,replaceSlot,SLOT_STEP,type HourSlot} from '@/lib/booking-hours'
+import {clock,parseIntervals,type Interval} from '@/lib/booking-model'
+import {DEFAULT_HOURS,toHourSlots,fromHourSlots,canPlace,overlaps,sameSlot,remainder,replaceSlot,type HourSlot} from '@/lib/booking-hours'
 
-const outline='min-h-11 rounded-lg border border-[#d9bac9] bg-white px-3 text-sm disabled:opacity-45'
+import {BookingPickerDialog,BookingTimeField,DurationGrid,TimeGrid,visitLength} from './BookingTimePicker'
+
 const filled='min-h-11 rounded-lg bg-[#633b51] px-4 text-sm font-semibold text-white disabled:opacity-45'
 
 type Props={value:Interval[];duration:number;disabled:boolean;reserved?:Interval[];templateHours?:Interval[];onChange:(intervals:Interval[])=>void}
@@ -24,10 +25,7 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
   const rows=unmerged.filter((slot,i)=>active.some(s=>sameSlot(s,slot))||!unmerged.slice(active.length,i).some(s=>overlaps(s,slot))).sort((a,b)=>a.start-b.start)
   const openCount=active.length
   const canMove=(start:number)=>editing!==null&&(start!==editing.start||length!==editing.end-editing.start)&&canPlace({start,end:start+length},reserved)
-  const options=editing===null?[]:choicesAround(editing.start,length)
-  const allOptions=Array.from({length:Math.floor((1440-length)/SLOT_STEP)+1},(_,i)=>i*SLOT_STEP)
-  const durationOptions=[...new Set([...Array.from({length:32},(_,i)=>(i+1)*SLOT_STEP),length])].sort((a,b)=>a-b)
-  const fmtLength=(n:number)=>n<60?n+' мин':Math.floor(n/60)+' ч'+(n%60?' '+n%60+' мин':'')
+  const allowed=(start:number)=>canPlace({start,end:start+length},reserved)
   useEffect(()=>{
     if(editing!==null&&!modal.current?.open)modal.current?.showModal()
   },[editing])
@@ -72,8 +70,8 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
     <details className="text-sm text-[#5f4b57]">
       <summary className="w-fit cursor-pointer py-1 font-medium">Границы шаблона</summary>
       <div className="mt-2 grid max-w-sm grid-cols-2 gap-2">
-        <label className="min-w-0">С<input aria-label="Шаблон: начало" type="time" value={template.start} disabled={disabled} onChange={e=>setTemplate(v=>({...v,start:e.target.value}))} className={outline+' block w-full min-w-0 px-1 text-base'}/></label>
-        <label className="min-w-0">До<input aria-label="Шаблон: конец" type="time" value={template.end} disabled={disabled} onChange={e=>setTemplate(v=>({...v,end:e.target.value}))} className={outline+' block w-full min-w-0 px-1 text-base'}/></label>
+        <BookingTimeField label="С" value={template.start} disabled={disabled} onChange={start=>setTemplate(v=>({...v,start}))}/>
+        <BookingTimeField label="До" value={template.end} disabled={disabled} allowEnd onChange={end=>setTemplate(v=>({...v,end}))}/>
       </div>
       {!templateSlots.length&&<p className="mt-2 text-[#8e3147]">Укажите начало и конец, между которыми помещается хотя бы один приём.</p>}
     </details>
@@ -89,7 +87,7 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
         const booked=!canPlace(slot,reserved)
         return <li key={range} className="flex min-h-11 items-center gap-1 rounded-lg border border-[#ead6de] bg-white px-2">
           <button type="button" disabled={disabled||!enabled||booked} onClick={()=>edit(slot)} aria-label={'Изменить '+range} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left text-sm font-semibold tabular-nums disabled:opacity-70">
-            <span>{range}</span><small className="font-normal text-[#5f4b57]">{booked?'Есть запись':enabled?fmtLength(slot.end-slot.start):'Закрыто'}</small>
+            <span>{range}</span><small className="font-normal text-[#5f4b57]">{booked?'Есть запись':enabled?visitLength(slot.end-slot.start):'Закрыто'}</small>
           </button>
           <button type="button" role="switch" aria-label={'Окно '+range} aria-checked={enabled} disabled={disabled||booked&&!enabled} onClick={()=>toggle(slot,enabled)} className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-45">
             <span aria-hidden="true" className={'flex h-6 w-10 items-center rounded-full p-0.5 '+(enabled?'justify-end bg-[#633b51]':'justify-start bg-[#d9cbd2]')}><span className="block h-5 w-5 rounded-full bg-white"/></span>
@@ -97,23 +95,14 @@ export default function BookingHoursEditor({value,duration,disabled,reserved=[],
         </li>
       })}
     </ul>
-    <dialog ref={modal} aria-label="Изменить окно" onClose={()=>{setEditing(null);setPicked(null)}} className="m-auto max-h-[85dvh] w-[calc(100%_-_24px)] max-w-sm overflow-y-auto rounded-2xl bg-white p-4 text-[#33232b] shadow-xl backdrop:bg-black/40">
-      {editing!==null&&<div className="space-y-3">
-        <div className="flex items-center justify-between gap-2"><h3 className="font-sans text-lg font-semibold">Изменить окно</h3><button type="button" aria-label="Закрыть" onClick={()=>modal.current?.close()} className={outline}>×</button></div>
-        <p className="rounded-lg bg-[#f4e8ee] p-3 text-sm">Сейчас: <strong>{clock(editing.start)}–{clock(editing.end)}</strong></p>
-        <label className="block text-sm">Длительность этого приёма<select aria-label="Длительность этого приёма" value={length} onChange={e=>setLength(Number(e.target.value))} className={outline+' mt-1 block w-full text-base'}>{durationOptions.map(n=><option key={n} value={n}>{fmtLength(n)}</option>)}</select></label>
-        <p className="text-sm">Новое начало · шаг {SLOT_STEP} минут</p>
-        <div className="grid gap-1.5">{options.map(start=>{
-          const allowed=canMove(start),same=start===editing.start&&length===editing.end-editing.start
-          return <button type="button" key={start} aria-pressed={picked===start} disabled={!allowed} onClick={()=>setPicked(start)} className={outline+' flex items-center justify-between gap-2 '+(picked===start?'!border-[#633b51] !bg-[#f4e8ee]':'')}>
-            <strong>{clock(start)}</strong><span>{same?'Текущее':allowed?'до '+clock(start+length):'Недоступно'}</span>
-          </button>
-        })}</div>
-        <label className="block text-sm">Другое начало<select aria-label="Другое начало" value={picked??''} onChange={e=>setPicked(e.target.value?Number(e.target.value):null)} className={outline+' mt-1 block w-full text-base'}><option value="">Выбрать время</option>{allOptions.map(t=><option key={t} value={t} disabled={!canMove(t)}>{clock(t)}{t===editing.start&&length===editing.end-editing.start?' · текущее':canMove(t)?'':' · недоступно'}</option>)}</select></label>
-        {picked!==null&&picked+length<=1440&&<p className="text-sm font-semibold">Новое окно: {clock(picked)}–{clock(picked+length)}</p>}
-        <button type="button" className={filled+' w-full'} disabled={picked===null||!canMove(picked)||disabled} onClick={accept}>Применить к этому окну</button>
+    <BookingPickerDialog title="Изменить окно" dialog={modal} canApply={picked!==null&&canMove(picked)&&!disabled} onApply={accept} onClose={()=>{setEditing(null);setPicked(null)}} applyLabel="Применить к этому окну"
+      summary={picked!==null&&allowed(picked)?<>Новое окно: <strong>{clock(picked)}–{clock(picked+length)}</strong></>:<>Это время недоступно для выбранной длительности.</>}>
+      {editing!==null&&picked!==null&&<>
+        <p className="text-sm text-[#5f4b57]">Сейчас: <strong>{clock(editing.start)}–{clock(editing.end)}</strong></p>
+        <TimeGrid value={picked} onChange={setPicked} allowed={allowed}/>
+        <DurationGrid value={length} onChange={setLength}/>
         <p className="text-xs text-[#5f4b57]">Перекрытые окна сократятся или исчезнут. Существующие записи не меняются.</p>
-      </div>}
-    </dialog>
+      </>}
+    </BookingPickerDialog>
   </section>
 }
