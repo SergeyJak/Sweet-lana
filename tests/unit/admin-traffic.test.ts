@@ -24,7 +24,7 @@ describe('traffic and login storage',()=>{
    recordTraffic({...event,visitor:session},'Googlebot',now-4000)
    const result=trafficSummary(7,now)
    expect(result).toMatchObject({views:2,sessions:2,uniqueVisitors:1,returningVisitors:1,contactClicks:1})
-   expect(result.trend.at(-1)).toEqual({date:'2026-12-06',views:2})
+   expect(result.trend[result.trend.length - 1]).toEqual({date:'2026-12-06',views:2})
  })
  it('limits login attempts across SQLite connections',()=>{
    const now=Date.parse('2026-12-06T10:00:00Z')
