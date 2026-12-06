@@ -1,52 +1,78 @@
 import { createHash } from 'node:crypto'
-import { MongoServerError } from 'mongodb'
-import { getMongoClient } from '@/lib/mongodb'
+import { DatabaseSync } from 'node:sqlite'
+import { join } from 'node:path'
+import { statSync } from 'node:fs'
 import { isAdminEnabled } from '@/lib/features'
+import { GOOGLE_REVIEW_EXCERPTS, type GoogleReviewExcerpt } from '@/content/site'
 import type { ReviewInput, PublicReview } from '@/lib/review-input'
 
-type ReviewDoc = ReviewInput & { _id: string; status: 'pending' | 'published' | 'rejected'; createdAt: Date }
+type ReviewRow = PublicReview & { status: 'pending' | 'published' | 'rejected' }
 export function reviewsEnabled() {
-  return process.env.ENABLE_CLIENT_REVIEWS === 'true' && Boolean(process.env.MONGODB_URI)
+  return process.env.ENABLE_CLIENT_REVIEWS === 'true' && Boolean(process.env.REVIEWS_DATA_DIR)
 }
 export function reviewSubmissionEnabled() {
   return reviewsEnabled() && isAdminEnabled() && Boolean(process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD)
 }
-async function db() {
-  return (await getMongoClient()).db(process.env.MONGODB_DB || 'sweet_lana_prod')
+function withDb<T>(run: (database: DatabaseSync) => T): T {
+  const dir = process.env.REVIEWS_DATA_DIR
+  if (!dir || !statSync(dir).isDirectory()) throw new Error('Review storage not mounted')
+  const database = new DatabaseSync(join(dir, 'reviews.sqlite'))
+  try {
+    database.exec(`
+      PRAGMA busy_timeout = 5000;
+      CREATE TABLE IF NOT EXISTS client_reviews (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, text TEXT NOT NULL,
+        rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+        locale TEXT NOT NULL CHECK(locale IN ('lv','ru','en')),
+        status TEXT NOT NULL CHECK(status IN ('pending','published','rejected')),
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS client_reviews_status_created ON client_reviews(status, created_at);
+      CREATE TABLE IF NOT EXISTS review_submission_quota (hour INTEGER PRIMARY KEY, count INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS google_review_excerpts (
+        name TEXT PRIMARY KEY, lang TEXT NOT NULL, quote TEXT NOT NULL, rating INTEGER NOT NULL, position INTEGER NOT NULL
+      );
+    `)
+    return run(database)
+  } finally { database.close() }
 }
-function toPublic(r: ReviewDoc): PublicReview {
-  return { id: r._id, name: r.name, text: r.text, rating: r.rating, locale: r.locale }
+export function googleReviews(): GoogleReviewExcerpt[] {
+  return withDb(database => {
+    database.exec('BEGIN IMMEDIATE')
+    try {
+      const insert = database.prepare('INSERT INTO google_review_excerpts (name, lang, quote, rating, position) VALUES (?, ?, ?, ?, ?) ON CONFLICT(name) DO UPDATE SET lang=excluded.lang, quote=excluded.quote, rating=excluded.rating, position=excluded.position')
+      GOOGLE_REVIEW_EXCERPTS.forEach((r, i) => insert.run(r.name, r.lang, r.quote, r.rating, i))
+      database.exec('COMMIT')
+    } catch (e) { database.exec('ROLLBACK'); throw e }
+    return database.prepare('SELECT name, lang, quote, rating FROM google_review_excerpts ORDER BY position').all() as unknown as GoogleReviewExcerpt[]
+  })
 }
-export async function publishedReviews() {
-  return (await (await db()).collection<ReviewDoc>('client_reviews').find({ status: 'published' }).sort({ createdAt: -1 }).limit(100).toArray()).map(toPublic)
+export async function publishedReviews(): Promise<PublicReview[]> {
+  return withDb(database => database.prepare("SELECT id, name, text, rating, locale FROM client_reviews WHERE status='published' ORDER BY created_at DESC LIMIT 100").all() as unknown as PublicReview[])
 }
-export async function moderationReviews() {
-  return (await (await db()).collection<ReviewDoc>('client_reviews').find({ status: { $in: ['pending', 'published'] } }).sort({ createdAt: -1 }).limit(200).toArray()).map(r => ({ ...toPublic(r), status: r.status }))
+export async function moderationReviews(): Promise<ReviewRow[]> {
+  return withDb(database => database.prepare("SELECT id, name, text, rating, locale, status FROM client_reviews WHERE status IN ('pending','published') ORDER BY (status='pending') DESC, created_at DESC LIMIT 200").all() as unknown as ReviewRow[])
 }
 export async function setReviewStatus(id: string, status: 'published' | 'rejected') {
   if (!/^[a-f0-9]{64}$/.test(id)) return false
-  const result = await (await db()).collection<ReviewDoc>('client_reviews').updateOne({ _id: id, status: { $in: ['pending', 'published'] } }, { $set: { status } })
-  return result.matchedCount === 1
+  return withDb(database => Number(database.prepare("UPDATE client_reviews SET status=? WHERE id=? AND status IN ('pending','published')").run(status, id).changes) === 1)
 }
 export async function submitReview(input: ReviewInput): Promise<'accepted' | 'limited'> {
-  const database = await db()
   const id = createHash('sha256').update(JSON.stringify([input.name.toLowerCase(), input.text.toLowerCase()])).digest('hex')
-  const reviews = database.collection<ReviewDoc>('client_reviews')
-  if (await reviews.findOne({ _id: id }, { projection: { _id: 1 } })) return 'accepted'
-  // Atomic site-wide quota; no IP addresses or tracking identifiers are stored.
-  const quotas = database.collection<{ _id: string; count: number; expiresAt: Date }>('review_submission_quota')
-  const now = Date.now(), hour = Math.floor(now / 3600000)
-  await quotas.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
-  try {
-    await quotas.updateOne({ _id: String(hour), count: { $lt: 30 } }, { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((hour + 2) * 3600000) } }, { upsert: true })
-  } catch (error) {
-    if (error instanceof MongoServerError && error.code === 11000) return 'limited'
-    throw error
-  }
-  try {
-    await reviews.insertOne({ ...input, _id: id, status: 'pending', createdAt: new Date(now) })
-  } catch (error) {
-    if (!(error instanceof MongoServerError && error.code === 11000)) throw error
-  }
-  return 'accepted'
+  return withDb(database => {
+    database.exec('BEGIN IMMEDIATE')
+    try {
+      if (database.prepare('SELECT id FROM client_reviews WHERE id=?').get(id)) {
+        database.exec('COMMIT'); return 'accepted'
+      }
+      const now = Date.now(), hour = Math.floor(now / 3600000)
+      database.prepare('DELETE FROM review_submission_quota WHERE hour < ?').run(hour)
+      const quota = database.prepare('SELECT count FROM review_submission_quota WHERE hour=?').get(hour)
+      if (Number(quota?.count ?? 0) >= 30) { database.exec('COMMIT'); return 'limited' }
+      database.prepare('INSERT INTO review_submission_quota (hour,count) VALUES (?,1) ON CONFLICT(hour) DO UPDATE SET count=count+1').run(hour)
+      database.prepare("INSERT INTO client_reviews (id,name,text,rating,locale,status,created_at) VALUES (?,?,?,?,?,'pending',?)").run(id,input.name,input.text,input.rating,input.locale,now)
+      database.exec('COMMIT')
+      return 'accepted'
+    } catch (e) { database.exec('ROLLBACK'); throw e }
+  })
 }

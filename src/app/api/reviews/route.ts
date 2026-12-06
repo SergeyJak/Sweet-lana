@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server'
 import { parseReview } from '@/lib/review-input'
-import { publishedReviews, reviewsEnabled, reviewSubmissionEnabled, submitReview } from '@/lib/client-reviews'
+import { googleReviews, publishedReviews, reviewsEnabled, reviewSubmissionEnabled, submitReview } from '@/lib/client-reviews'
 
 export const dynamic = 'force-dynamic'
 const headers = { 'Cache-Control': 'no-store' }
 export async function GET() {
   if (!reviewsEnabled()) return NextResponse.json({ reviews: [], enabled: false }, { headers })
   try {
-    return NextResponse.json({ reviews: await publishedReviews(), enabled: reviewSubmissionEnabled() }, { headers })
+    return NextResponse.json({ reviews: await publishedReviews(), googleReviews: googleReviews(), enabled: reviewSubmissionEnabled() }, { headers })
   } catch {
     return NextResponse.json({ reviews: [], enabled: false }, { headers, status: 503 })
   }

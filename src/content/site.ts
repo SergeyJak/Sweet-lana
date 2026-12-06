@@ -104,39 +104,142 @@ export const GALLERY_COPY = {
 export const GOOGLE_REVIEW_COPY = {
   ru: {
     title: 'Что говорят клиенты',
-    description: 'Отзывы о кабинете в Иманте. Пока показываем доступные фрагменты без имён и дат авторов.',
+    description: 'Отзывы о кабинете в Иманте из Google Maps.',
     location: 'Иманта · Google Maps',
     source: 'Отзыв Google · фрагмент',
     all: 'Открыть карточку в Google Maps',
   },
   lv: {
     title: 'Ko saka klienti',
-    description: 'Atsauksmes par Imantas kabinetu. Pagaidām redzami pieejamie fragmenti bez autoru vārdiem un datumiem.',
+    description: 'Google Maps atsauksmes par Imantas kabinetu.',
     location: 'Imanta · Google Maps',
     source: 'Google atsauksme · fragments',
     all: 'Atvērt Google Maps profilu',
   },
   en: {
     title: 'What clients say',
-    description: 'Reviews of the Imanta studio. Available excerpts are shown without unverified author names or dates.',
+    description: 'Google Maps reviews of the Imanta studio.',
     location: 'Imanta · Google Maps',
     source: 'Google review · excerpt',
     all: 'Open Google Maps listing',
   },
 } as const
 
-// Excerpts surfaced by the Google business listing. Do not invent names,
-// review dates, or full review text. Preserve the original language.
-export const GOOGLE_REVIEW_EXCERPTS = [
-  { quote: 'ļoti laipna un zinoša kosmetoloģe', lang: 'LV' },
-  { quote: 'Уже 7 лет доверяю Светлане', lang: 'RU' },
-  { quote: 'Vienmēr pajautās, kā jūs jūtaties pēc procedūrām.', lang: 'LV' },
-  { quote: 'Уютный кабинет', lang: 'RU' },
-  { quote: 'Результат просто потрясающий', lang: 'RU' },
-  { quote: 'Izskaidro ādas problēmas un kā tās risināt', lang: 'LV' },
-  { quote: 'iesaka piemērotākās kopšanas procedūras', lang: 'LV' },
-  { quote: 'Lieliska speciāliste ar personalizētu pieeju', lang: 'LV' },
-  { quote: 'профессионально и аккуратно провел процедуру, все объяснил, ответил на мои вопросы', lang: 'RU' },
-  { quote: 'Рядом бесплатная парковка', lang: 'RU' },
+// Transcribed from supplied Google review screenshots. Only visible text and verified ratings; no inferred dates or identities.
+export type GoogleReviewExcerpt = { name: string; lang: string; quote: string; rating: number }
+export const GOOGLE_REVIEW_EXCERPTS: GoogleReviewExcerpt[] = [
+  {
+    "name": "Jana Grīnberga",
+    "lang": "LV",
+    "quote": "Ļoti profesionāla un zinoša meistare, kura vispirms velta laiku klienta iepazīšanai, rūpīgi izvērtē viņa individuālās vajadzības…",
+    "rating": 5
+  },
+  {
+    "name": "Olga Bri",
+    "lang": "RU",
+    "quote": "Уже 7 лет доверяю Светлане. Лучше специалиста в Риге не нашла. Рекомендую!!!",
+    "rating": 5
+  },
+  {
+    "name": "Agrita Vore",
+    "lang": "LV",
+    "quote": "Izskaidro ādas problēmas un kā tās risināt. Ļoti jauka attieksme! Iesaku!",
+    "rating": 5
+  },
+  {
+    "name": "Daiga Keiša",
+    "lang": "LV",
+    "quote": "Esmu ilgstoša kliente, patiesi apmierināta ar darbu ik reizi, kad apmeklēju kādu procedūru. Ļoti novērtēju kvalitāti, ieteikumus un pozitīvo sadarbību.😍",
+    "rating": 5
+  },
+  {
+    "name": "Ilze Apeltone-Skarnele",
+    "lang": "LV",
+    "quote": "Lieliska meistare, visu izstāsta, ātri un kvalitatīvi veic darbu. Noteikti turpināšu sadarbību.",
+    "rating": 5
+  },
+  {
+    "name": "Natālija Borzova",
+    "lang": "RU",
+    "quote": "как всегда обслуживание и консультация - на высшем уровне! очень советую!",
+    "rating": 5
+  },
+  {
+    "name": "Kristina Pantusa",
+    "lang": "RU",
+    "quote": "Просто волшебница!!!! 🥰🥰🥰",
+    "rating": 5
+  },
+  {
+    "name": "Žanna Semenjuka",
+    "lang": "LV",
+    "quote": "Ļoti laipna un zinoša kosmetoloģe, iesaka piemērotākās kopšanas procedūras.",
+    "rating": 5
+  },
+  {
+    "name": "Kristine Virvinska",
+    "lang": "RU",
+    "quote": "Очень приятная атмосфера, профессиональный подход и детальное пояснение всех действий. Безусловно рекомендую.",
+    "rating": 5
+  },
+  {
+    "name": "Анна Семёнова",
+    "lang": "RU",
+    "quote": "Все просто замечательно. Светлана мастер своего дела.",
+    "rating": 5
+  },
+  {
+    "name": "Oksana Jusa",
+    "lang": "RU",
+    "quote": "Все как всегда прекрасно! Обязательно вернусь!",
+    "rating": 5
+  },
+  {
+    "name": "Marija K",
+    "lang": "RU",
+    "quote": "Светочка ещё раз большое спасибо за ваксинг,а особенно за шугаринг бикини !!!! Просто не передать словами, у вас на 300% легкая рука!!! 😍👌🥰",
+    "rating": 5
+  },
+  {
+    "name": "Marina Serbuļenko",
+    "lang": "RU",
+    "quote": "Все на высшем уровне. Буду ждать новых встреч :)",
+    "rating": 5
+  },
+  {
+    "name": "julia ja",
+    "lang": "RU",
+    "quote": "Была на процедуре шугаринг,все понравилось ,очень красивый уютный кабинет ☀️",
+    "rating": 5
+  },
+  {
+    "name": "Irina Vasilenko",
+    "lang": "RU",
+    "quote": "Уютный кабинет. Рядом бесплатная парковка. Мастер очень приятная девушка и профессионал своего дела.",
+    "rating": 5
+  },
+  {
+    "name": "Ilona Darjina",
+    "lang": "RU",
+    "quote": "Я очень довольна😊 очень внимательное отношение, всегда предложат варианты процедур и объяснят…",
+    "rating": 5
+  },
+  {
+    "name": "Katrina Gusarova",
+    "lang": "RU",
+    "quote": "Хочу выразить огромную благодарность мастеру Светлане!",
+    "rating": 5
+  },
+  {
+    "name": "Вера Бойко",
+    "lang": "RU",
+    "quote": "Очень рада знакомству со Светланой! Профессионализм и индивидуальный подход к клиенту.",
+    "rating": 5
+  },
+  {
+    "name": "Jūlija Bogdanova",
+    "lang": "RU",
+    "quote": "Светлана, спасибо большое!🙏🫶 …",
+    "rating": 5
+  }
 ]
-

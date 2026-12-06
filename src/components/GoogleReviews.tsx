@@ -14,6 +14,7 @@ const buttonClass = 'inline-flex items-center justify-center rounded-full border
 export default function GoogleReviews({ locale }: { locale: Locale }) {
   const t = GOOGLE_REVIEW_COPY[locale], c = copy[locale]
   const [reviews, setReviews] = useState<PublicReview[]>([])
+  const [google, setGoogle] = useState(GOOGLE_REVIEW_EXCERPTS)
   const [enabled, setEnabled] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState(false)
@@ -23,11 +24,11 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
   useEffect(() => {
     let active = true
     fetch('/api/reviews', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(data => {
-      if (active && data) { setReviews(data.reviews); setEnabled(data.enabled === true) }
+      if (active && data) { setReviews(data.reviews); if (Array.isArray(data.googleReviews)) setGoogle(data.googleReviews); setEnabled(data.enabled === true) }
     }).catch(() => {})
     return () => { active = false }
   }, [])
-  const all = [...reviews.map(r => ({ id: r.id, quote: r.text, name: r.name, lang: r.locale.toUpperCase(), rating: r.rating, source: c.site })), ...GOOGLE_REVIEW_EXCERPTS.map((r, i) => ({ id: 'google-' + i, quote: r.quote, name: 'Google Maps', lang: r.lang, rating: null, source: t.source }))]
+  const all = [...reviews.map(r => ({ id: r.id, quote: r.text, name: r.name, lang: r.locale.toUpperCase(), rating: r.rating, source: c.site })), ...google.map(r => ({ id: 'google-' + r.name, quote: r.quote, name: r.name, lang: r.lang, rating: r.rating, source: t.source }))]
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy) return
