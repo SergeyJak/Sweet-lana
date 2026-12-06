@@ -20,7 +20,7 @@ for(const t of locales) test(t.locale+': review dialog opens, retries and confir
   await expect(modal).toBeVisible()
   await expect(modal.locator('input[name=name]')).toBeInViewport()
   await modal.locator('input[name=name]').fill('CI review test')
-  await modal.locator('label').filter({has:modal.getByRole('radio',{name:'4/5',exact:true})}).click()
+  await modal.locator('label').filter({has:page.getByRole('radio',{name:'4/5',exact:true})}).click()
   await modal.locator('textarea').fill('Example text for automated review test.')
   await modal.getByRole('checkbox').check()
   await modal.getByRole('button',{name:t.send,exact:true}).click()
