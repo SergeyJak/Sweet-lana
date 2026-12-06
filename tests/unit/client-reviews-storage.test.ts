@@ -11,8 +11,8 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); rmSync(dir, { recursive: true, force: true }) })
 describe('persistent SQLite reviews', () => {
   it('seeds verified Google excerpts without duplicates', () => {
-    expect(googleReviews()).toHaveLength(19)
-    expect(googleReviews()).toHaveLength(19)
+    expect(googleReviews()).toHaveLength(21)
+    expect(googleReviews()).toHaveLength(21)
     expect(existsSync(join(dir,'reviews.sqlite'))).toBe(true)
   })
   it('stores pending reviews and publishes only after moderation', async () => {

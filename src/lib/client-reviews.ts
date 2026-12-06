@@ -44,7 +44,8 @@ export function googleReviews(): GoogleReviewExcerpt[] {
       GOOGLE_REVIEW_EXCERPTS.forEach((r, i) => insert.run(r.name, r.lang, r.quote, r.rating, i))
       database.exec('COMMIT')
     } catch (e) { database.exec('ROLLBACK'); throw e }
-    return database.prepare('SELECT name, lang, quote, rating FROM google_review_excerpts ORDER BY position').all() as unknown as GoogleReviewExcerpt[]
+    const rows = database.prepare('SELECT name, lang, quote, rating FROM google_review_excerpts ORDER BY position').all() as unknown as GoogleReviewExcerpt[]
+    return rows.map(row => ({ ...row, originalLang: GOOGLE_REVIEW_EXCERPTS.find(seed => seed.name === row.name)?.originalLang }))
   })
 }
 export async function publishedReviews(): Promise<PublicReview[]> {

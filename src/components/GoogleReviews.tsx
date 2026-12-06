@@ -13,6 +13,7 @@ const inputClass = 'w-full rounded-2xl border border-[#dfbdcd] bg-white px-4 py-
 const buttonClass = 'inline-flex items-center justify-center rounded-full border border-[#dfbdcd] bg-white px-5 py-3 text-sm font-semibold text-[#33232b] hover:bg-[#fbeef3]'
 export default function GoogleReviews({ locale }: { locale: Locale }) {
   const t = GOOGLE_REVIEW_COPY[locale], c = copy[locale]
+  const translated = { ru: 'Переведено Google с латышского', lv: 'Google tulkojums no latviešu valodas', en: 'Translated from Latvian by Google' }[locale]
   const [reviews, setReviews] = useState<PublicReview[]>([])
   const [google, setGoogle] = useState(GOOGLE_REVIEW_EXCERPTS)
   const [enabled, setEnabled] = useState(false)
@@ -28,7 +29,7 @@ export default function GoogleReviews({ locale }: { locale: Locale }) {
     }).catch(() => {})
     return () => { active = false }
   }, [])
-  const all = [...reviews.map(r => ({ id: r.id, quote: r.text, name: r.name, lang: r.locale.toUpperCase(), rating: r.rating, source: c.site })), ...google.map(r => ({ id: 'google-' + r.name, quote: r.quote, name: r.name, lang: r.lang, rating: r.rating, source: t.source }))]
+  const all = [...reviews.map(r => ({ id: r.id, quote: r.text, name: r.name, lang: r.locale.toUpperCase(), rating: r.rating, source: c.site })), ...google.map(r => ({ id: 'google-' + r.name, quote: r.quote, name: r.name, lang: r.lang, rating: r.rating, source: r.originalLang ? t.source + ' · ' + translated : t.source }))]
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy) return
