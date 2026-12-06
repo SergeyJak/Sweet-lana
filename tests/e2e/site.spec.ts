@@ -194,3 +194,28 @@ test('contact links fit narrow screens and keep their destinations', async ({ pa
     }
   }
 })
+
+
+test('analytics settings never interrupt visitors and collection requires opt-in', async ({page}) => {
+  const events: string[] = []
+  await page.route('**/api/traffic', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({json:{enabled:true}})
+    events.push(route.request().method())
+    return route.fulfill({status:204})
+  })
+  await page.goto('/lv')
+  const settings = page.getByRole('button',{name:'Analītikas iestatījumi'})
+  await expect(settings).toBeVisible()
+  await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toHaveCount(0)
+  expect(events).toHaveLength(0)
+  await settings.click()
+  await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toBeVisible()
+  await page.getByRole('button',{name:'Tikai nepieciešamais'}).click()
+  await page.reload()
+  await expect(settings).toBeVisible()
+  await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toHaveCount(0)
+  expect(events).toHaveLength(0)
+  await settings.click()
+  await page.getByRole('button',{name:'Atļaut',exact:true}).click()
+  await expect.poll(()=>events.length).toBeGreaterThan(0)
+})

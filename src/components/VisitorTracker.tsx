@@ -41,7 +41,7 @@ export default function VisitorTracker({locale}:{locale:Locale}){
     fetch('/api/traffic',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
       if(!active||!d?.enabled)return
       setEnabled(true)
-      try {const value=localStorage.getItem(consentKey);setConsent(value);setOpen(value!=='yes'&&value!=='no')} catch {setOpen(true)}
+      try {setConsent(localStorage.getItem(consentKey))} catch {setConsent(null)}
     }).catch(()=>{})
     return()=>{active=false}
   },[])
@@ -71,11 +71,11 @@ export default function VisitorTracker({locale}:{locale:Locale}){
     setConsent(value);setOpen(false)
   }
   if(!enabled)return null
-  return <>
-    <div className="relative z-10 bg-white/95 px-5 pb-28 pt-3 text-center"><button type="button" onClick={()=>setOpen(true)} className="text-xs underline text-[#68545e]">{c.settings}</button></div>
-    {open&&<aside aria-label={c.title} className="fixed inset-x-3 bottom-24 z-[90] mx-auto max-w-lg rounded-2xl border border-[#ead6de] bg-white p-4 text-[#33232b] shadow-lg sm:bottom-5">
+  return <div className="relative z-10 bg-white/95 px-5 pb-28 pt-3 text-center">
+    <button type="button" aria-expanded={open} aria-controls="analytics-settings" onClick={()=>setOpen(v=>!v)} className="text-xs underline text-[#68545e]">{c.settings}</button>
+    {open&&<aside id="analytics-settings" aria-label={c.title} className="mx-auto mt-3 max-w-lg rounded-xl border border-[#ead6de] bg-white p-4 text-left text-[#33232b]">
       <p className="font-semibold">{c.title}</p><p className="mt-1 text-xs leading-5">{c.body}</p>
       <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>choose('no')} className="rounded-full border border-[#dfbdcd] px-4 py-2 text-sm">{c.no}</button><button type="button" onClick={()=>choose('yes')} className="rounded-full bg-[#241e20] px-4 py-2 text-sm text-white">{c.yes}</button></div>
     </aside>}
-  </>
+  </div>
 }
