@@ -16,7 +16,8 @@
     "test:site": "vitest run tests/unit",
     "test:reusable": "vitest run tests/reusable",
     "prepare:site-images": "node scripts/prepare-site-images.cjs",
-    "predev": "npm run prepare:site-images"
+    "predev": "npm run prepare:site-images",
+    "whatsapp:test": "node scripts/whatsapp-test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1142.0",
