@@ -1,11 +1,12 @@
 /** Shared details for the new site; unconfirmed fields stay empty. */
-export const DEFAULT_SITE_URL = 'https://lanasweet.heysmart.lv'
+import { canonicalSiteUrl } from '@/lib/site-url'
+export { DEFAULT_SITE_URL } from '@/lib/site-url'
 // Verified Sweet Perfect listing: use its Place ID for links to the actual business.
 const SWEET_PERFECT_MAPS_PLACE_URL = 'https://www.google.com/maps/search/?api=1&query=Sweet%20Perfect%20Kosmetologs%20Vaksacija&query_place_id=ChIJS-9SPebF7kYR7-LRQgp4ifY'
 
 export const BUSINESS = {
   name: 'Lana Sweet Perfect',
-  siteUrl: process.env.NEXT_PUBLIC_BASE_URL || DEFAULT_SITE_URL,
+  siteUrl: canonicalSiteUrl(process.env.NEXT_PUBLIC_BASE_URL),
   streetAddress: 'Dammes iela 46A', addressLocality: 'Riga', postalCode: '', addressCountry: 'LV',
   centerStreetAddress: 'Hanzas iela 18',
   centerGoogleMapsEmbed: 'https://www.google.com/maps?q=Hanzas%20iela%2018%2C%20Riga%2C%20Latvia&output=embed',

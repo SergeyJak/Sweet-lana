@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from '@/lib/admin-auth'
 import { isAdminEnabled } from '@/lib/features'
-import { DEFAULT_SITE_URL } from '@/lib/business'
+import { canonicalSiteUrl } from '@/lib/site-url'
 
 export async function requireAdmin(request: NextRequest) {
   if (!isAdminEnabled()) return new Response(null, { status: 404 })
@@ -13,7 +13,7 @@ export function allowedOrigin(request: Request) {
   const origin = request.headers.get('origin')
   if (!origin) return false
   try {
-    const configured = new URL(process.env.NEXT_PUBLIC_BASE_URL || DEFAULT_SITE_URL).origin
+    const configured = canonicalSiteUrl(process.env.NEXT_PUBLIC_BASE_URL)
     const actual = new URL(request.url).origin
     return origin === configured || (process.env.NODE_ENV !== 'production' && origin === actual)
   } catch { return false }

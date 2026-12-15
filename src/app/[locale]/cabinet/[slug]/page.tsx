@@ -19,18 +19,24 @@ export function generateStaticParams() {
   return (['lv', 'ru', 'en'] as const).flatMap(locale => ['imanta', 'center'].map(slug => ({ locale, slug })))
 }
 
+const cabinetSeoTitles = {
+  lv: { imanta:'Kosmētiķe Imantā, Rīgā | Sweet Perfect', center:'Aparātu kosmetoloģija Rīgas centrā | Liderm' },
+  ru: { imanta:'Косметолог в Иманте, Рига | Sweet Perfect', center:'Аппаратная косметология в центре Риги | Liderm' },
+  en: { imanta:'Cosmetologist in Imanta, Riga | Sweet Perfect', center:'Device-based cosmetology in central Riga | Liderm' },
+} as const
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params
   if (!isValidLocale(locale) || !isSlug(slug)) return { robots: { index: false, follow: false } }
   return {
-    title: `${CABINET_COPY[locale][slug].title} | ${BUSINESS.name}`,
+    title: `${cabinetSeoTitles[locale][slug]} | Svetlana Petrova`,
     description: CABINET_COPY[locale][slug].description,
     alternates: {
       canonical: `/${locale}/cabinet/${slug}`,
       languages: getHreflangAlternates(`/cabinet/${slug}`),
     },
     openGraph: {
-      title: `${CABINET_COPY[locale][slug].title} | ${BUSINESS.name}`,
+      title: `${cabinetSeoTitles[locale][slug]} | Svetlana Petrova`,
       description: CABINET_COPY[locale][slug].description,
       url: `/${locale}/cabinet/${slug}`,
       locale: getOpenGraphLocale(locale),

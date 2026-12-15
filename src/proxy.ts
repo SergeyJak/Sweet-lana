@@ -1,4 +1,4 @@
-import { DEFAULT_SITE_URL } from '@/lib/business'
+import { canonicalSiteUrl, legacyRedirect } from '@/lib/site-url'
 import { pageRequestEvent, recordTraffic, trafficEnabled } from '@/lib/admin-traffic'
 import { isAdminEnabled, isBookingEnabled } from '@/lib/features'
 import { type NextRequest, NextResponse } from 'next/server'
@@ -33,6 +33,8 @@ async function hasAdminSession(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
+  const redirect = legacyRedirect(request.url, request.headers.get('host'), request.method, process.env.NEXT_PUBLIC_BASE_URL)
+  if (redirect) return NextResponse.redirect(redirect, 308)
   const pathname = request.nextUrl.pathname
   const adminRoute = pathname === '/admin' || pathname.startsWith('/admin/') ||
     pathname === '/login' || pathname === '/api/admin' || pathname.startsWith('/api/admin/') ||
@@ -91,7 +93,7 @@ export async function proxy(request: NextRequest) {
   if (pathLocale) {
     if (trafficEnabled()) {
       try {
-        const event=pageRequestEvent(request,new URL(process.env.NEXT_PUBLIC_BASE_URL || DEFAULT_SITE_URL).origin)
+        const event=pageRequestEvent(request,canonicalSiteUrl(process.env.NEXT_PUBLIC_BASE_URL))
         if(event) recordTraffic(event,request.headers.get('user-agent')||'')
       } catch { /* Analytics must never interrupt public pages. */ }
     }
