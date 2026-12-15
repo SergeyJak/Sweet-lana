@@ -166,17 +166,29 @@ test('device copy saves to the actual site only for the chosen card and locale',
   const publicPath = `/${locale}/cabinet/center/device/morpheus8`
   expect((await request.get(endpoint)).status()).toBe(401)
   const initial = await (await page.request.get(endpoint)).json()
-  await page.goto('/admin?section=procedures')
+  const mobile = info.project.name === 'mobile-chrome'
+  async function openSection(name: string) {
+    if (mobile) await page.getByRole('button', { name: '☰ Меню' }).click()
+    await page.getByRole('navigation', { name: 'Разделы управления' }).filter({ visible: true }).getByRole('link', { name, exact: true }).click()
+  }
+
+  await page.goto('/admin?section=overview')
+  await openSection('Процедуры')
+  await expect(page).toHaveURL(/section=procedures$/)
   const editor = page.getByRole('region', { name: 'Карточки аппаратов Liderm' })
   await expect(editor).toBeVisible()
-  await editor.getByLabel('Язык текста').selectOption(locale)
+  await editor.getByRole('combobox', { name: 'Язык текста', exact: true }).selectOption(locale)
   await expect(editor.getByLabel('Вводное описание')).toHaveValue(initial.copy.summary)
   await expect(editor.getByLabel('Результат', { exact: true })).not.toHaveValue('')
   await editor.getByLabel('Вводное описание').fill(updated)
+  await openSection('Отзывы')
+  await expect(editor).toBeHidden()
+  await page.goBack()
+  await expect(editor.getByLabel('Вводное описание')).toHaveValue(updated)
   await editor.getByRole('button', { name: 'Сохранить текст' }).click()
   await expect(editor.getByRole('status')).toHaveText('Сохранено на сайте.')
   await page.reload()
-  await editor.getByLabel('Язык текста').selectOption(locale)
+  await editor.getByRole('combobox', { name: 'Язык текста', exact: true }).selectOption(locale)
   await expect(editor.getByLabel('Вводное описание')).toHaveValue(updated)
 
   const publicPage = await request.get(publicPath)
@@ -191,7 +203,7 @@ test('device copy saves to the actual site only for the chosen card and locale',
   })
   expect(stale.status()).toBe(409)
   expect((await (await page.request.get(endpoint)).json()).copy.summary).toBe(updated)
-  await editor.getByLabel('Аппарат', { exact: true }).selectOption('sylfirm-x')
+  await editor.getByRole('combobox', { name: 'Аппарат', exact: true }).selectOption('sylfirm-x')
   await expect(editor.getByLabel('Вводное описание')).toBeVisible()
   await expect(editor.getByLabel('Результат', { exact: true })).toHaveCount(0)
 })

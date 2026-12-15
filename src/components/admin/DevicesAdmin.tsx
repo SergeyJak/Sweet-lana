@@ -106,18 +106,20 @@ export default function DevicesAdmin() {
   return <section aria-label="Карточки аппаратов Liderm" className="space-y-4 rounded-2xl border border-[#ead6de] bg-white p-4 sm:p-6">
     <h2 className="text-xl font-semibold">Карточки аппаратов Liderm</h2>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="min-w-0 text-sm font-medium">Аппарат
-        <select className={inputClass} value={device} disabled={saving} onChange={event => {
+      <div className="min-w-0">
+        <label className="text-sm font-medium" htmlFor="device-copy-device">Аппарат</label>
+        <select id="device-copy-device" className={inputClass} value={device} disabled={saving} onChange={event => {
           const value = event.target.value as DeviceSlug
           if (value !== device) leave(() => setDevice(value))
         }}>{DEVICES.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select>
-      </label>
-      <label className="min-w-0 text-sm font-medium">Язык текста
-        <select className={inputClass} value={locale} disabled={saving} onChange={event => {
+      </div>
+      <div className="min-w-0">
+        <label className="text-sm font-medium" htmlFor="device-copy-locale">Язык текста</label>
+        <select id="device-copy-locale" className={inputClass} value={locale} disabled={saving} onChange={event => {
           const value = event.target.value as Locale
           if (value !== locale) leave(() => setLocale(value))
         }}>{Object.entries(languages).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
-      </label>
+      </div>
     </div>
     <p className="text-sm text-[#78636d]">Правки публикуются только для выбранного языка после сохранения.</p>
     {failure && <p role="alert" className="text-sm text-red-800">{failure}</p>}
@@ -131,11 +133,13 @@ export default function DevicesAdmin() {
           const maxLength = key === 'benefits'
             ? DEVICE_COPY_LIMITS.maxBenefits * (DEVICE_COPY_LIMITS.benefitLength + 1)
             : DEVICE_COPY_LIMITS[key]
-          return <label className="block min-w-0 text-sm font-medium" key={key}>{label}
+          const id = `device-copy-field-${key}`
+          return <div className="min-w-0" key={key}>
+            <label htmlFor={id} className="block text-sm font-medium">{label}</label>
             {rows === 1
-              ? <input required className={inputClass} value={draft[key]} maxLength={maxLength} onChange={event => edit(key, event.target.value)} />
-              : <textarea required className={inputClass} value={draft[key]} rows={rows} maxLength={maxLength} onChange={event => edit(key, event.target.value)} />}
-          </label>
+              ? <input id={id} required className={inputClass} value={draft[key]} maxLength={maxLength} onChange={event => edit(key, event.target.value)} />
+              : <textarea id={id} required className={inputClass} value={draft[key]} rows={rows} maxLength={maxLength} onChange={event => edit(key, event.target.value)} />}
+          </div>
         })}
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
