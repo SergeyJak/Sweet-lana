@@ -1,3 +1,4 @@
+import { entityJson } from '@/lib/seo/public-entities'
 import CurrentYear from '@/components/CurrentYear'
 import SiteHeader from '@/components/SiteHeader'
 import Image from 'next/image'
@@ -45,6 +46,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="absolute -inset-2 bg-[url('/background.jpeg')] bg-cover bg-[position:57%_center] bg-no-repeat blur-[3px] md:bg-center" />
         <div className="absolute inset-0 bg-white/30 md:bg-white/20" />
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:entityJson(locale)}} />
       <SiteHeader locale={locale} />
 
       <main className="relative z-10">
