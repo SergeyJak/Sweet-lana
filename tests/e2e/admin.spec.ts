@@ -158,3 +158,40 @@ test('manual booking keeps date and time aligned and submits edited values',asyn
   await expect(page.getByText('Сохранено',{exact:true})).toBeVisible()
   expect(posted).toEqual([{action:'manual',cabinet:'imanta',date:next,start:'09:15',duration:180,locale:'ru',name:'Тестовый клиент',phone:'+37120000000',note:''}])
 })
+
+test('device copy saves to the actual site only for the chosen card and locale', async ({ page, request }, info) => {
+  const locale = info.project.name === 'mobile-chrome' ? 'ru' : 'en'
+  const updated = `Test device introduction ${locale} ${Date.now()}`
+  const endpoint = `/api/admin/devices?device=morpheus8&locale=${locale}`
+  const publicPath = `/${locale}/cabinet/center/device/morpheus8`
+  expect((await request.get(endpoint)).status()).toBe(401)
+  const initial = await (await page.request.get(endpoint)).json()
+  await page.goto('/admin?section=procedures')
+  const editor = page.getByRole('region', { name: 'Карточки аппаратов Liderm' })
+  await expect(editor).toBeVisible()
+  await editor.getByLabel('Язык текста').selectOption(locale)
+  await expect(editor.getByLabel('Вводное описание')).toHaveValue(initial.copy.summary)
+  await expect(editor.getByLabel('Результат', { exact: true })).not.toHaveValue('')
+  await editor.getByLabel('Вводное описание').fill(updated)
+  await editor.getByRole('button', { name: 'Сохранить текст' }).click()
+  await expect(editor.getByRole('status')).toHaveText('Сохранено на сайте.')
+  await page.reload()
+  await editor.getByLabel('Язык текста').selectOption(locale)
+  await expect(editor.getByLabel('Вводное описание')).toHaveValue(updated)
+
+  const publicPage = await request.get(publicPath)
+  expect(publicPage.ok()).toBe(true)
+  expect(await publicPage.text()).toContain(updated)
+  expect(await (await request.get('/lv/cabinet/center/device/morpheus8')).text()).not.toContain(updated)
+  expect(await (await request.get(`/${locale}/cabinet/center/device/sylfirm-x`)).text()).not.toContain(updated)
+
+  const stale = await page.request.put(endpoint, {
+    headers: { Origin: 'http://127.0.0.1:3000' },
+    data: initial,
+  })
+  expect(stale.status()).toBe(409)
+  expect((await (await page.request.get(endpoint)).json()).copy.summary).toBe(updated)
+  await editor.getByLabel('Аппарат', { exact: true }).selectOption('sylfirm-x')
+  await expect(editor.getByLabel('Вводное описание')).toBeVisible()
+  await expect(editor.getByLabel('Результат', { exact: true })).toHaveCount(0)
+})
