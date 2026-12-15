@@ -35,7 +35,7 @@ jobs:
       - name: Current site unit tests
         run: npm run test:site
         env:
-          NEXT_PUBLIC_BASE_URL: https://lanasweet.heysmart.lv
+          NEXT_PUBLIC_BASE_URL: https://sweetperfect.lv
       - name: Reusable feature unit tests
         run: npm run test:reusable
       - name: Build
