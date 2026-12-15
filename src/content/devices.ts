@@ -338,37 +338,22 @@ export function isDeviceSlug(slug: string): slug is DeviceSlug {
 export function getDevice(slug: DeviceSlug) {
   return DEVICES.find(device => device.slug === slug)!
 }
-export const MORPHEUS_BURST_DEEP = {
+export const MORPHEUS8_DETAILS = {
   ru: {
-    title: 'Технология Morpheus8 Burst Deep',
-    description: 'Burst Deep — насадка фракционной радиочастотной системы Morpheus8 для контролируемого воздействия и коагуляции мягких тканей на нескольких уровнях. Во время одного импульса 40 микроигл позволяют подавать биполярную радиочастотную энергию на разную глубину. Предусмотрены функции Burst и Scale.',
-    needles: '40 микроигл',
-    depth: 'Рабочая глубина: 2–7 мм',
-    profile: 'Термический профиль: +1,0 мм',
-    modes: 'Функции Burst и Scale',
-    note: 'Это технические характеристики насадки. Глубину и параметры специалист выбирает индивидуально.',
+    mechanism: "Стимулирует синтез коллагена и эластина, а также способствует сокращению и укреплению тканей кожи.",
+    result: "Результат: более упругая, гладкая и эластичная кожа, улучшение тонуса кожи и внешнего вида овала лица.",
     productAlt: 'Оборудование InMode Optimas MAX с насадками Morpheus8, фотография предоставлена Светланой',
     treatmentAlt: 'Процедура Morpheus8: микроигольчатая радиочастотная обработка кожи',
   },
   lv: {
-    title: 'Morpheus8 Burst Deep tehnoloģija',
-    description: 'Burst Deep ir Morpheus8 frakcionētās radiofrekvences uzgalis kontrolētai mīksto audu apstrādei un koagulācijai vairākos dziļumos. Viena impulsa laikā 40 mikroadatas var pievadīt bipolāro radiofrekvences enerģiju dažādos dziļumos. Pieejamas Burst un Scale funkcijas.',
-    needles: '40 mikroadatas',
-    depth: 'Dziļums: 2–7 mm',
-    profile: 'Termiskais profils: +1,0 mm',
-    modes: 'Burst un Scale funkcijas',
-    note: 'Šie ir uzgaļa tehniskie parametri. Iedarbības dziļumu un procedūras iestatījumus speciālists izvēlas individuāli.',
+    mechanism: "Stimulē kolagēna un elastīna sintēzi, kā arī veicina ādas audu kontrakciju un nostiprināšanās.",
+    result: "Rezultāts: tvirtāka, gludāka un elastīgāka āda, uzlabots ādas tonuss un sejas ovāla izskats.",
     productAlt: 'InMode Optimas MAX iekārta ar Morpheus8 uzgaļiem, Svetlanas iesniegtais foto',
     treatmentAlt: 'Morpheus8 mikroadatu radiofrekvences procedūra',
   },
   en: {
-    title: 'Morpheus8 Burst Deep technology',
-    description: 'Burst Deep is a fractional radiofrequency tip used with Morpheus8 for controlled, multi-level soft-tissue treatment and coagulation. Its 40 microneedles can deliver bipolar RF energy at different depths during a single pulse. It includes Burst and Scale functions.',
-    needles: '40 microneedles',
-    depth: 'Depth: 2–7 mm',
-    profile: 'Thermal profile: +1.0 mm',
-    modes: 'Burst and Scale functions',
-    note: 'These are the technical specifications of the tip. A qualified practitioner selects the appropriate depth and treatment settings.',
+    mechanism: "Stimulates collagen and elastin synthesis and promotes contraction and firming of skin tissue.",
+    result: "Result: firmer, smoother and more elastic skin, improved skin tone and an improved appearance of the facial contour.",
     productAlt: 'InMode Optimas MAX device with Morpheus8 handpieces, photo supplied by Svetlana',
     treatmentAlt: 'Morpheus8 RF microneedling treatment in progress',
   },
