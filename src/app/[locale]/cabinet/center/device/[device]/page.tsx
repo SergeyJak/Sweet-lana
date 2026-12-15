@@ -5,19 +5,18 @@ import SiteHeader from '@/components/SiteHeader'
 import DevicePhoto from '@/components/DevicePhoto'
 import { BUSINESS, buildWhatsAppUrl } from '@/lib/business'
 import { CABINET_COPY } from '@/content/site'
-import { DEVICE_UI, DEVICES, MORPHEUS_BURST_DEEP, getDevice, isDeviceSlug } from '@/content/devices'
+import { DEVICE_UI, DEVICES, MORPHEUS8_DETAILS, getDevice, isDeviceSlug } from '@/content/devices'
+import { getPublicDeviceCopy } from '@/lib/device-copy-store'
 import { getHreflangAlternates, getOpenGraphLocale, isValidLocale, type Locale } from '@/lib/i18n'
 
 type Params = { locale: string; device: string }
-export function generateStaticParams() {
-  return (['lv','ru','en'] as const).flatMap(locale => DEVICES.map(({slug}) => ({locale, device:slug})))
-}
+export const dynamic = 'force-dynamic'
 export async function generateMetadata({params}: {params:Promise<Params>}): Promise<Metadata> {
   const {locale, device} = await params
   if(!isValidLocale(locale) || !isDeviceSlug(device)) return {robots:{index:false,follow:false}}
   const data = getDevice(device)
   const title = `${data.name} | ${CABINET_COPY[locale].center.title} | Svetlana Petrova`
-  const description = data.text[locale].summary
+  const description = getPublicDeviceCopy(device, locale).summary
   const path = `/cabinet/center/device/${device}`
   return {
     title, description,
@@ -32,7 +31,7 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
   if (!isValidLocale(requested) || !isDeviceSlug(slug)) notFound()
   const locale: Locale=requested
   const device=getDevice(slug)
-  const info=device.text[locale]
+  const info=getPublicDeviceCopy(slug, locale)
   const ui=DEVICE_UI[locale]
   const message=locale==='lv'
      ? `Labdien! Vēlos konsultāciju par ${device.name} procedūru Liderm (Hanzas iela 18).`
@@ -51,19 +50,23 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
           <figure className="w-full overflow-hidden rounded-[2rem] border border-[#d9c6b4] bg-[#fffaf3] shadow-[0_12px_40px_rgba(91,61,45,0.09)]">
             <DevicePhoto
               slug={device.slug}
-              name={slug === 'morpheus8' ? MORPHEUS_BURST_DEEP[locale].productAlt : device.name}
+              name={slug === 'morpheus8' ? MORPHEUS8_DETAILS[locale].productAlt : device.name}
               src={slug === 'morpheus8' ? '/devices/morpheus8-svetlana-product.webp' : undefined}
             />
           </figure>
 
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#a06a53]">Liderm · {device.tech[locale]}</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#a06a53]">Liderm · {info.tech}</p>
             <h1 className="font-serif text-[clamp(2.6rem,7vw,4.4rem)] leading-tight !text-[#241e20]">{device.name}</h1>
             <p className="mt-5 text-base leading-8 text-[#594a41]">{info.summary}</p>
             {slug === 'morpheus8' && (
-              <figure className="mt-6 overflow-hidden rounded-[1.6rem] border border-[#d9c6b4] bg-[#fffaf3] p-3 shadow-[0_10px_28px_rgba(91,61,45,0.06)]">
-                <img src="/devices/morpheus8-svetlana-treatment.webp" alt={MORPHEUS_BURST_DEEP[locale].treatmentAlt} width={590} height={668} loading="lazy" decoding="async" className="mx-auto max-h-[300px] w-full rounded-xl object-contain" />
-              </figure>
+              <>
+                <p className="mt-3 text-base leading-8 text-[#594a41]">{info.mechanism}</p>
+                <p className="mt-3 text-base leading-8 text-[#594a41]">{info.result}</p>
+                <figure className="mt-6 overflow-hidden rounded-[1.6rem] border border-[#d9c6b4] bg-[#fffaf3] p-3 shadow-[0_10px_28px_rgba(91,61,45,0.06)]">
+                  <img src="/devices/morpheus8-svetlana-treatment.webp" alt={MORPHEUS8_DETAILS[locale].treatmentAlt} width={590} height={668} loading="lazy" decoding="async" className="mx-auto max-h-[300px] w-full rounded-xl object-contain" />
+                </figure>
+              </>
             )}
             <section className="mt-7 rounded-[1.6rem] border border-[#d9c6b4] bg-[#fffaf3]/95 p-6 shadow-[0_10px_28px_rgba(91,61,45,0.06)]">
               <h2 className="font-serif text-2xl !text-[#241e20] sm:text-3xl">{ui.concerns}</h2>
@@ -83,18 +86,6 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
                 <p className="mt-3 text-sm leading-7 text-[#594a41]">{info.suitable}</p>
               </section>
             </div>
-            {slug === 'morpheus8' && (
-              <section className="mt-7 rounded-[1.6rem] border border-[#d9c6b4] bg-[#fffaf3]/95 p-6 shadow-[0_10px_28px_rgba(91,61,45,0.06)]">
-                <h2 className="font-serif text-2xl !text-[#3d302b] sm:text-3xl">{MORPHEUS_BURST_DEEP[locale].title}</h2>
-                <p className="mt-3 text-sm leading-7 text-[#594a41]">{MORPHEUS_BURST_DEEP[locale].description}</p>
-                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {(['needles','depth','profile','modes'] as const).map(key => (
-                    <li key={key} className="rounded-xl border border-[#e3d4c5] bg-white/75 px-4 py-3 text-sm font-semibold text-[#674c3f]">{MORPHEUS_BURST_DEEP[locale][key]}</li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-xs leading-6 text-[#826e60]">{MORPHEUS_BURST_DEEP[locale].note}</p>
-              </section>
-            )}
             <p className="mt-6 text-sm leading-6 text-[#826e60]">{ui.disclaimer}</p>
           </div>
         </div>

@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from 'react'
 import TrafficDashboard from '@/components/admin/TrafficDashboard'
 import BookingAdmin from '@/components/admin/BookingAdmin'
+import DevicesAdmin from '@/components/admin/DevicesAdmin'
 import ReviewsAdmin from '@/components/admin/ReviewsAdmin'
 import { sections, resolveAdminSection, adminSectionUrl, DEFAULT_ADMIN_SECTION, type Section } from '@/lib/admin-navigation'
 
 export default function AdminDashboard({initialSection=DEFAULT_ADMIN_SECTION}:{initialSection?:Section}){
   const [section,setSection]=useState<Section>(initialSection)
+  const [devicesOpened,setDevicesOpened]=useState(initialSection==='procedures')
   const [menu,setMenu]=useState(false)
   const drawer=useRef<HTMLDialogElement>(null)
   const menuButton=useRef<HTMLButtonElement>(null)
@@ -14,7 +16,12 @@ export default function AdminDashboard({initialSection=DEFAULT_ADMIN_SECTION}:{i
   function closeMenu(){drawer.current?.close();setMenu(false)}
   function openMenu(){const dialog=drawer.current;if(dialog&&!dialog.open){dialog.showModal();setMenu(true)}}
   useEffect(()=>{
-    function restore(){setSection(resolveAdminSection(new URLSearchParams(location.search).get('section')));closeMenu()}
+    function restore(){
+      const next=resolveAdminSection(new URLSearchParams(location.search).get('section'))
+      if(next==='procedures')setDevicesOpened(true)
+      setSection(next)
+      closeMenu()
+    }
     const desktop=window.matchMedia('(min-width:1024px)')
     function resized(){if(desktop.matches)closeMenu()}
     window.addEventListener('popstate',restore)
@@ -30,6 +37,7 @@ export default function AdminDashboard({initialSection=DEFAULT_ADMIN_SECTION}:{i
   function choose(next:Section){
     closeMenu()
     if(next===section)return
+    if(next==='procedures')setDevicesOpened(true)
     window.history.pushState(null,'',adminSectionUrl(next))
     setSection(next)
     window.scrollTo(0,0)
@@ -54,7 +62,9 @@ export default function AdminDashboard({initialSection=DEFAULT_ADMIN_SECTION}:{i
       </dialog>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-7 lg:px-10 lg:py-10">
         <div className="mb-5"><h1 className="text-2xl font-semibold text-[#33232b]">{active.label}</h1><p className="mt-1 text-sm text-[#78636d]">{active.description}</p></div>
-        {section==='overview'?<TrafficDashboard/>:section==='reviews'?<ReviewsAdmin/>:section==='booking'?<BookingAdmin/>:<section className="rounded-2xl border border-[#ead6de] bg-white p-6"><p className="font-semibold">Запланировано</p><p className="mt-2 text-sm leading-6 text-[#78636d]">Раздел предусмотрен в структуре админки. Функциональность будет подключена на следующем этапе; текущие данные сайта не изменены.</p></section>}
+        {/* Keep the current device draft when switching sections without a page reload. */}
+        {devicesOpened && <div hidden={section!=='procedures'}><DevicesAdmin/></div>}
+        {section==='overview'?<TrafficDashboard/>:section==='reviews'?<ReviewsAdmin/>:section==='booking'?<BookingAdmin/>:section==='procedures'?null:<section className="rounded-2xl border border-[#ead6de] bg-white p-6"><p className="font-semibold">Запланировано</p><p className="mt-2 text-sm leading-6 text-[#78636d]">Раздел предусмотрен в структуре админки. Функциональность будет подключена на следующем этапе; текущие данные сайта не изменены.</p></section>}
       </main>
     </div>
   </div>

@@ -1,6 +1,11 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
 const admin = process.env.PLAYWRIGHT_ADMIN === 'true'
+const testDataDir = admin ? mkdtempSync(join(tmpdir(), 'sweet-lana-playwright-')) : undefined
+if (testDataDir) process.once('exit', () => rmSync(testDataDir, { recursive: true, force: true }))
 
 export default defineConfig({
   testMatch: admin ? '**/admin.spec.ts' : '**/*.spec.ts',
@@ -36,6 +41,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       ...process.env,
+      ADMIN_DATA_DIR: testDataDir || '',
       ENABLE_ADMIN: admin ? 'true' : 'false',
       ADMIN_USERNAME: admin ? 'ci-admin' : '',
       ADMIN_PASSWORD: admin ? 'ci-only-password-not-for-production' : '',

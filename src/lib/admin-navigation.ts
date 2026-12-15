@@ -1,7 +1,7 @@
 export const sections=[
  {id:'booking',label:'Онлайн-запись',description:'Календарь, график работы и записи клиентов',ready:true},
  {id:'overview',label:'Обзор',description:'Посещаемость и динамика сайта',ready:true},
- {id:'procedures',label:'Процедуры',description:'Услуги, описания, длительность и цены по кабинетам',ready:false},
+ {id:'procedures',label:'Процедуры',description:'Тексты карточек аппаратов Liderm на LV, RU и EN',ready:true},
  {id:'content',label:'Содержание сайта',description:'Тексты и SEO на LV, RU, EN',ready:false},
  {id:'photos',label:'Фотографии',description:'Галереи, фото до и после, документы',ready:false},
  {id:'reviews',label:'Отзывы',description:'Публикация и модерация отзывов',ready:true},
