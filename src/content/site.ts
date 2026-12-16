@@ -4,7 +4,7 @@ import { BUSINESS } from '@/lib/business'
 export const HOME_COPY = {
   ru: {
     nav: ['Главная', 'О специалисте', 'Кабинеты', 'Косметика', 'Контакты'],
-    eyebrow: 'Знакомство со специалистом', heroName: 'Светлана Петрова', heroRole: 'Косметолог · Медицинское образование · 10 лет практики', heroBlurb: 'Помогаю заботиться о здоровье и красоте кожи: от индивидуального ухода и пилингов до современных эстетических методик. Работаю в двух кабинетах Риги.',
+    eyebrow: 'Знакомство со специалистом', heroName: 'Светлана Петрова', heroRole: 'Косметолог · Медицинское образование · 10 лет практики', heroBlurb: 'Предлагаю чистку лица, индивидуальный уход и пилинги, а в клинике Liderm провожу аппаратные процедуры Morpheus8 и IPL Lumecca. Принимаю в Иманте и центре Риги.',
     heading: BUSINESS.name,
     subtitle: 'Красота начинается с деталей.',
     intro: 'Два кабинета в Риге. Выберите удобное место и посмотрите услуги, которые проводятся именно там.',
@@ -18,7 +18,7 @@ export const HOME_COPY = {
   },
   lv: {
     nav: ['Sākums', 'Par speciālistu', 'Kabineti', 'Kosmētika', 'Kontakti'],
-    eyebrow: 'Iepazīstieties ar speciālisti', heroName: 'Svetlana Petrova', heroRole: 'Kosmetoloģe · Medicīniskā izglītība · 10 gadu pieredze', heroBlurb: 'Palīdzu rūpēties par ādas veselību un skaistumu: no individuālas kopšanas un pīlingiem līdz mūsdienīgām estētiskām metodēm. Divas lokācijas, kur pieņem speciālists.', heading: BUSINESS.name, subtitle: 'Skaistums sākas detaļās.',
+    eyebrow: 'Iepazīstieties ar speciālisti', heroName: 'Svetlana Petrova', heroRole: 'Kosmetoloģe · Medicīniskā izglītība · 10 gadu pieredze', heroBlurb: 'Piedāvāju sejas ādas tīrīšanu, individuālu kopšanu un pīlingus, bet klīnikā Liderm veicu Morpheus8 un IPL Lumecca procedūras. Pieņemu Imantā un Rīgas centrā.', heading: BUSINESS.name, subtitle: 'Skaistums sākas detaļās.',
     intro: 'Divi kabineti Rīgā. Izvēlieties vietu un apskatiet tieši tur pieejamos pakalpojumus.',
     discover: 'Izvēlēties kabinetu', about: 'Par Svetlanu', aboutText: 'Esmu kosmētiķe ar medicīnisko izglītību un vairāk nekā 10 gadu profesionālo pieredzi.\n\nSpecializējos plašā sejas un ādas kopšanas procedūru klāstā – no klasiskajām sejas kopšanas metodēm un ķīmiskajiem pīlingiem līdz mikroadatu terapijai, mezoterapijai un mūsdienīgām aparatūras tehnoloģijām. Piedāvāju arī liekā apmatojuma likvidēšanu ar vasku un cukura pastu.\n\nStrādāju ar jūsu ādu pēc individuāli izstrādāta plāna, izvēloties piemērotākās procedūras un mājas ādas kopšanas līdzekļus, ņemot vērā jūsu vēlmes, ādas stāvokli, individuālās vajadzības un vēlamo rezultātu.',
     services: 'Pakalpojumi', servicesText: '3D sejas tīrīšana, vaksācija, šugarings, IPL Lumecca, Morpheus8, Ultraformer MPT, biorevitalizācija un lipolītiķi. Cenas precizējiet, piesakoties.',
@@ -28,7 +28,7 @@ export const HOME_COPY = {
   },
   en: {
     nav: ['Home', 'About', 'Locations', 'Skincare', 'Contact'],
-    eyebrow: 'Meet your cosmetologist', heroName: 'Svetlana Petrova', heroRole: 'Cosmetologist · Medical education · 10 years of experience', heroBlurb: 'Helping you care for healthy, beautiful skin, from personalised skincare and peels to modern aesthetic treatments. Available at two locations in Riga.', heading: BUSINESS.name, subtitle: 'Beauty begins with the details.',
+    eyebrow: 'Meet your cosmetologist', heroName: 'Svetlana Petrova', heroRole: 'Cosmetologist · Medical education · 10 years of experience', heroBlurb: 'I offer facial cleansing, personalised skincare and peels, with Morpheus8 and IPL Lumecca at Liderm. I see clients in Imanta and central Riga.', heading: BUSINESS.name, subtitle: 'Beauty begins with the details.',
     intro: 'Two studios in Riga. Choose a location to see the treatments available there.',
     discover: 'Choose a location', about: 'About Svetlana', aboutText: 'I am a cosmetologist with a medical education and over 10 years of professional experience.\n\nI specialise in a wide range of facial and skincare treatments, from classic facial care and chemical peels to microneedling, mesotherapy and modern device-based technologies. I also offer unwanted hair removal using wax and sugar paste.\n\nI work with your skin following a personalised plan, selecting the most suitable treatments and at-home skincare products based on your preferences, skin condition, individual needs and desired results.',
     services: 'Services', servicesText: '3D facial cleansing, waxing, sugaring, IPL Lumecca, Morpheus8, Ultraformer MPT, biorevitalization and lipolytics. Ask for prices when booking.',

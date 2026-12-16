@@ -6,9 +6,9 @@ import type { Metadata } from 'next'
 import { getHreflangAlternates, getOpenGraphLocale, isValidLocale } from '@/lib/i18n'
 
 const seo = {
-  ru: { title: 'Светлана Петрова — косметолог в Риге | Lana Sweet Perfect', description: 'Косметолог Светлана Петрова, Рига: уход за кожей в Иманте, пилинги, инъекции и аппаратная косметология в Liderm. Два адреса и запись.' },
-  lv: { title: 'Svetlana Petrova — kosmetoloģe Rīgā | Lana Sweet Perfect', description: 'Kosmetoloģe Svetlana Petrova Rīgā: sejas kopšana Imantā, pīlingi un aparātu kosmetoloģija Liderm. Divas atrašanās vietas.' },
-  en: { title: 'Svetlana Petrova — cosmetologist in Riga | Lana Sweet Perfect', description: 'Meet cosmetologist Svetlana Petrova in Riga. Skincare in Imanta and advanced aesthetic treatments at Liderm. Two locations.' },
+  ru: { title: 'Светлана Петрова — косметолог в Риге | Lana Sweet Perfect', description: 'Светлана Петрова, косметолог в Риге: чистка лица и уход за кожей, приём в Иманте и центре. Morpheus8 и IPL Lumecca в Liderm. Адреса и запись.' },
+  lv: { title: 'Svetlana Petrova — kosmetoloģe Rīgā | Lana Sweet Perfect', description: 'Svetlana Petrova, kosmētiķe Rīgā: sejas ādas tīrīšana un kopšana. Pieņem Imantā un centrā. Morpheus8 un IPL Lumecca klīnikā Liderm. Adreses un pieraksts.' },
+  en: { title: 'Svetlana Petrova — cosmetologist in Riga | Lana Sweet Perfect', description: 'Facial cleansing and skincare with Riga cosmetologist Svetlana Petrova. Visit in Imanta or central Riga. Morpheus8 and IPL Lumecca at Liderm.' },
 } as const
 
 export function generateStaticParams() {
