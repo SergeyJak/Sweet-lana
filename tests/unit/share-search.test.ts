@@ -34,7 +34,7 @@ describe('public search descriptions and the share card', () => {
     ])
     for (const meta of results) {
       expect(meta.openGraph?.images).toEqual([
-        expect.objectContaining({ url: `/${locale}/opengraph-image?v=portrait-1`, width: 1200, height: 630 }),
+        expect.objectContaining({ url: `/${locale}/opengraph-image?v=portrait-2`, width: 1200, height: 630, alt: 'Svetlana Petrova · Sweet Perfect' }),
       ])
     }
   })

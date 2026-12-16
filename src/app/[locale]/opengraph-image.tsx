@@ -20,12 +20,9 @@ export default async function OpenGraphImage() {
       <img width={456} height={630} src={`data:image/jpeg;base64,${portrait.toString('base64')}`} alt="" />
       <div style={{ display: 'flex', flex: 1, flexDirection: 'column', justifyContent: 'center', padding: '56px 66px' }}>
         <div style={{ fontSize: 24, letterSpacing: 4, color: '#855468' }}>SVETLANA PETROVA</div>
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 24, fontSize: 74, lineHeight: 1.05 }}>
-          <div>Lana</div>
-          <div>Sweet Perfect</div>
-        </div>
+        <div style={{ marginTop: 24, fontSize: 74, lineHeight: 1.05 }}>Sweet Perfect</div>
         <div style={{ width: 100, height: 3, background: '#aa7489', marginTop: 30 }} />
-        <div style={{ fontSize: 24, color: '#765060', marginTop: 24 }}>Kosmetoloģija Rīgā</div>
+        <div style={{ fontSize: 24, color: '#765060', marginTop: 24 }}>Kosmetoloģija Rīgā · sweetperfect.lv</div>
       </div>
     </div>, size)
 }
