@@ -1,3 +1,4 @@
+import { shareImageMetadata } from '@/lib/seo/share-image'
 import CabinetBookingBar from '@/components/CabinetBookingBar'
 import SiteHeader from '@/components/SiteHeader'
 import BeforeAfterSlider from '@/components/BeforeAfterSlider'
@@ -51,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       languages: getHreflangAlternates(`/cabinet/${slug}`),
     },
     openGraph: {
+      images: shareImageMetadata(locale),
       title: `${cabinetSeoTitles[locale][slug]} | Svetlana Petrova`,
       description: cabinetSeoDescriptions[locale][slug],
       url: `/${locale}/cabinet/${slug}`,

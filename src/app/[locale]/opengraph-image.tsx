@@ -1,10 +1,11 @@
 import path from 'node:path'
 import { ImageResponse } from 'next/og'
 import sharp from 'sharp'
+import { shareImageAlt, shareImageSize } from '@/lib/seo/share-image'
 
 export const runtime = 'nodejs'
-export const alt = 'Svetlana Petrova · Lana Sweet Perfect'
-export const size = { width: 1200, height: 630 }
+export const alt = shareImageAlt
+export const size = shareImageSize
 export const contentType = 'image/png'
 
 export default async function OpenGraphImage() {

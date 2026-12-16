@@ -1,3 +1,4 @@
+import { shareImageMetadata } from '@/lib/seo/share-image'
 import CabinetBookingBar from '@/components/CabinetBookingBar'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -21,7 +22,7 @@ export async function generateMetadata({params}: {params:Promise<Params>}): Prom
   return {
     title, description,
     alternates: {canonical:`/${locale}${path}`, languages:getHreflangAlternates(path)},
-    openGraph: {title,description,locale:getOpenGraphLocale(locale),url:`/${locale}${path}`,siteName:BUSINESS.name,type:'website'},
+    openGraph: { images: shareImageMetadata(locale), title,description,locale:getOpenGraphLocale(locale),url:`/${locale}${path}`,siteName:BUSINESS.name,type:'website'},
     robots:{index:true,follow:true}
   }
 }

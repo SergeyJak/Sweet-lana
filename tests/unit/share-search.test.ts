@@ -1,5 +1,7 @@
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
+import { generateMetadata as certificatesMetadata } from '@/app/[locale]/certificates/page'
+import { generateMetadata as deviceMetadata } from '@/app/[locale]/cabinet/center/device/[device]/page'
 import { generateMetadata as homeMetadata } from '@/app/[locale]/page'
 import { generateMetadata as cabinetMetadata } from '@/app/[locale]/cabinet/[slug]/page'
 import OpenGraphImage from '@/app/[locale]/opengraph-image'
@@ -21,6 +23,20 @@ describe('public search descriptions and the share card', () => {
     expect(liderm.description).toEqual(expect.stringContaining('Lumecca'))
     expect(liderm.description).not.toContain(cleansing)
     expect(new Set([home.description, studio.description, liderm.description]).size).toBe(3)
+  })
+
+  it.each(['lv', 'ru', 'en'] as const)('uses the portrait preview for %s interior pages', async (locale) => {
+    const results = await Promise.all([
+      cabinetMetadata({ params: Promise.resolve({ locale, slug: 'imanta' }) }),
+      cabinetMetadata({ params: Promise.resolve({ locale, slug: 'center' }) }),
+      certificatesMetadata({ params: Promise.resolve({ locale }) }),
+      deviceMetadata({ params: Promise.resolve({ locale, device: 'morpheus8' }) }),
+    ])
+    for (const meta of results) {
+      expect(meta.openGraph?.images).toEqual([
+        expect.objectContaining({ url: `/${locale}/opengraph-image?v=portrait-1`, width: 1200, height: 630 }),
+      ])
+    }
   })
 
   it('renders a 1200×630 card with the existing site portrait visible on the left', async () => {
