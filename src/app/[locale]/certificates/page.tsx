@@ -1,3 +1,4 @@
+import { shareImageMetadata } from '@/lib/seo/share-image'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import SiteHeader from '@/components/SiteHeader'
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: `${copy[locale].title} | Svetlana Petrova | ${BUSINESS.name}`,
     description: copy[locale].intro,
     alternates: { canonical: `/${locale}/certificates`, languages: getHreflangAlternates('/certificates') },
-    openGraph: { title: copy[locale].title, description: copy[locale].intro, url: `/${locale}/certificates`, locale: getOpenGraphLocale(locale), siteName: BUSINESS.name },
+    openGraph: { images: shareImageMetadata(locale),  title: copy[locale].title, description: copy[locale].intro, url: `/${locale}/certificates`, locale: getOpenGraphLocale(locale), siteName: BUSINESS.name },
     // Empty placeholders should not enter Google; switch only after genuine certificates are published.
     robots: { index: CERTIFICATES.length > 0, follow: true },
   }

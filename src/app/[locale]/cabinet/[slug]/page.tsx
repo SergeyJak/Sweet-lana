@@ -1,3 +1,4 @@
+import { shareImageMetadata } from '@/lib/seo/share-image'
 import CabinetBookingBar from '@/components/CabinetBookingBar'
 import SiteHeader from '@/components/SiteHeader'
 import BeforeAfterSlider from '@/components/BeforeAfterSlider'
@@ -25,19 +26,35 @@ const cabinetSeoTitles = {
   en: { imanta:'Cosmetologist in Imanta, Riga | Sweet Perfect', center:'Device-based cosmetology in central Riga | Liderm' },
 } as const
 
+const cabinetSeoDescriptions = {
+  lv: {
+    imanta: 'Kosmētiķe Svetlana Petrova Imantā: sejas kopšana, pīlingi un estētiskās injekcijas. Sweet Perfect, Dammes iela 46A. Pieraksts tiešsaistē.',
+    center: 'Morpheus8 un IPL Lumecca pie Svetlanas Petrovas klīnikā Liderm Rīgas centrā, Hanzas ielā 18. Apskatiet aparātu procedūras un piesakieties.',
+  },
+  ru: {
+    imanta: 'Косметолог Светлана Петрова в Иманте: уход за лицом, пилинги и эстетические инъекции. Sweet Perfect, Dammes iela 46A. Онлайн-запись.',
+    center: 'Morpheus8 и IPL Lumecca у Светланы Петровой в Liderm, в центре Риги на Hanzas iela 18. Аппаратные процедуры и онлайн-запись.',
+  },
+  en: {
+    imanta: 'Skincare, peels and aesthetic injections with cosmetologist Svetlana Petrova in Imanta. Sweet Perfect, Dammes iela 46A. Book online.',
+    center: 'Explore Morpheus8 and IPL Lumecca with Svetlana Petrova at Liderm, Hanzas iela 18, central Riga. View treatments and book online.',
+  },
+} as const
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params
   if (!isValidLocale(locale) || !isSlug(slug)) return { robots: { index: false, follow: false } }
   return {
     title: `${cabinetSeoTitles[locale][slug]} | Svetlana Petrova`,
-    description: CABINET_COPY[locale][slug].description,
+    description: cabinetSeoDescriptions[locale][slug],
     alternates: {
       canonical: `/${locale}/cabinet/${slug}`,
       languages: getHreflangAlternates(`/cabinet/${slug}`),
     },
     openGraph: {
+      images: shareImageMetadata(locale),
       title: `${cabinetSeoTitles[locale][slug]} | Svetlana Petrova`,
-      description: CABINET_COPY[locale][slug].description,
+      description: cabinetSeoDescriptions[locale][slug],
       url: `/${locale}/cabinet/${slug}`,
       locale: getOpenGraphLocale(locale),
       siteName: BUSINESS.name,
