@@ -29,6 +29,20 @@ describe('organic search visibility', () => {
     expect(graph.find(x=>x['@type']==='Place')).toMatchObject({address:{streetAddress:'Hanzas iela 18'}})
     expect(JSON.stringify(graph)).not.toContain('aggregateRating')
   })
+  it.each(['lv', 'ru', 'en'] as const)('uses the existing portrait as the primary homepage image for %s', locale => {
+    const graph = publicEntities(locale)['@graph']
+    const pageUrl = DEFAULT_SITE_URL + '/' + locale
+    expect(graph.find(x => x['@type'] === 'WebPage')).toMatchObject({
+      '@id': pageUrl + '#webpage',
+      url: pageUrl,
+      inLanguage: locale,
+      mainEntity: { '@id': DEFAULT_SITE_URL + '/#svetlana' },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        contentUrl: DEFAULT_SITE_URL + '/optimized/svetlana-portrait.webp',
+      },
+    })
+  })
   it('generates localized alternatives with an explicit base URL', () => {
     vi.stubEnv('NEXT_PUBLIC_BASE_URL', 'https://example.com/')
     expect(getHreflangAlternates('/gallery')).toEqual({

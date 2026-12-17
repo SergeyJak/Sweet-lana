@@ -20,6 +20,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(BUSINESS.siteUrl),
+  icons: { icon: { url: '/sweet-perfect-icon.png', type: 'image/png', sizes: '96x96' } },
 }
 
 export default function RootLayout({
