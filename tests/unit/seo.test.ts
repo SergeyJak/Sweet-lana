@@ -26,7 +26,7 @@ describe('organic search visibility', () => {
     const graph = publicEntities('lv')['@graph']
     expect(graph.find(x=>x['@type']==='Person')).toMatchObject({name:'Svetlana Petrova',workLocation:[{'@id':DEFAULT_SITE_URL+'/#sweet-perfect'},{'@id':DEFAULT_SITE_URL+'/#liderm-location'}]})
     expect(graph.find(x=>x['@type']==='BeautySalon')).toMatchObject({address:{streetAddress:'Dammes iela 46A'}})
-    expect(graph.find(x=>x['@type']==='Place')).toMatchObject({address:{streetAddress:'Hanzas iela 18'}})
+    expect(graph.find(x=>x['@type']==='Place')).toMatchObject({address:{streetAddress:'Hanzas iela 24-2N'}})
     expect(JSON.stringify(graph)).not.toContain('aggregateRating')
   })
   it.each(['lv', 'ru', 'en'] as const)('uses the existing portrait as the primary homepage image for %s', locale => {

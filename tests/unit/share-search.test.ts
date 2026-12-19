@@ -21,6 +21,7 @@ describe('public search descriptions and the share card', () => {
     expect(studio.description).not.toContain('Morpheus8')
     expect(liderm.description).toEqual(expect.stringContaining('Morpheus8'))
     expect(liderm.description).toEqual(expect.stringContaining('Lumecca'))
+    for (const term of ['Sylfirm X', 'LaseMD Ultra', 'Hanzas iela 24-2N']) expect(liderm.description).toContain(term)
     expect(liderm.description).not.toContain(cleansing)
     expect(new Set([home.description, studio.description, liderm.description]).size).toBe(3)
   })

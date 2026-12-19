@@ -10,6 +10,18 @@ import { getHreflangAlternates, getOpenGraphLocale, isValidLocale, type Locale }
 import { CABINET_COPY } from '@/content/site'
 import { BUSINESS, buildWhatsAppUrl } from '@/lib/business'
 import { DEVICES } from '@/content/devices'
+const PRIORITY_DEVICES: readonly string[] = ['lumecca-peak-515', 'sylfirm-x', 'lasemd-ultra']
+const devicePriority = (slug: string) => {
+  const index = PRIORITY_DEVICES.indexOf(slug)
+  return index < 0 ? PRIORITY_DEVICES.length : index
+}
+const CENTER_DEVICES = [...DEVICES].sort((a, b) => devicePriority(a.slug) - devicePriority(b.slug))
+const CENTER_INJECTIONS = {
+  lv: 'Biorevitalizācija un estētiskās injekcijas, tostarp PDNR injekcijas, pieejamas arī Liderm kabinetā.',
+  ru: 'Биоревитализация и эстетические инъекции (в том числе PDNR) также доступны в кабинете Liderm.',
+  en: 'Biorevitalization and aesthetic injections, including PDNR injections, are also available at Liderm.',
+} as const
+
 type Slug = 'imanta' | 'center'
 
 function isSlug(value: string): value is Slug {
@@ -28,16 +40,16 @@ const cabinetSeoTitles = {
 
 const cabinetSeoDescriptions = {
   lv: {
-    imanta: 'Kosmētiķe Svetlana Petrova Imantā: sejas kopšana, pīlingi un estētiskās injekcijas. Sweet Perfect, Dammes iela 46A. Pieraksts tiešsaistē.',
-    center: 'Morpheus8 un IPL Lumecca pie Svetlanas Petrovas klīnikā Liderm Rīgas centrā, Hanzas ielā 18. Apskatiet aparātu procedūras un piesakieties.',
+    imanta: 'Kosmētiķe Svetlana Petrova Imantā: biorevitalizācija, estētiskās injekcijas un sejas kopšana. Sweet Perfect, Dammes iela 46A. Pieraksts tiešsaistē.',
+    center: `IPL Lumecca, Sylfirm X, LaseMD Ultra, biorevitalizācija un Morpheus8 pie Svetlanas Petrovas. Liderm, ${BUSINESS.centerStreetAddress}, Rīga.`,
   },
   ru: {
-    imanta: 'Косметолог Светлана Петрова в Иманте: уход за лицом, пилинги и эстетические инъекции. Sweet Perfect, Dammes iela 46A. Онлайн-запись.',
-    center: 'Morpheus8 и IPL Lumecca у Светланы Петровой в Liderm, в центре Риги на Hanzas iela 18. Аппаратные процедуры и онлайн-запись.',
+    imanta: 'Косметолог Светлана Петрова в Иманте: биоревитализация, эстетические инъекции и уход за лицом. Sweet Perfect, Dammes iela 46A. Онлайн-запись.',
+    center: `IPL Lumecca, Sylfirm X, LaseMD Ultra, биоревитализация и Morpheus8 у Светланы Петровой. Liderm, ${BUSINESS.centerStreetAddress}, Рига.`,
   },
   en: {
-    imanta: 'Skincare, peels and aesthetic injections with cosmetologist Svetlana Petrova in Imanta. Sweet Perfect, Dammes iela 46A. Book online.',
-    center: 'Explore Morpheus8 and IPL Lumecca with Svetlana Petrova at Liderm, Hanzas iela 18, central Riga. View treatments and book online.',
+    imanta: 'Biorevitalization, aesthetic injections and skin care with cosmetologist Svetlana Petrova in Imanta. Sweet Perfect, Dammes iela 46A. Book online.',
+    center: `IPL Lumecca, Sylfirm X, LaseMD Ultra, biorevitalization and Morpheus8 with Svetlana Petrova. Liderm, ${BUSINESS.centerStreetAddress}, Riga.`,
   },
 } as const
 
@@ -98,7 +110,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
               unoptimized
               src={isCenter ? '/optimized/liderm-clinic-reception.webp' : '/sweet-perfect-vanity-gray-pink.webp'}
               alt={isCenter
-                ? (locale === 'ru' ? 'Ресепшен Liderm, Hanzas iela 18, Рига' : locale === 'lv' ? 'Liderm reģistratūra, Hanzas iela 18, Rīga' : 'Reception area at Liderm, Hanzas iela 18, Riga')
+                ? (locale === 'ru' ? `Ресепшен Liderm, ${BUSINESS.centerStreetAddress}, Рига` : locale === 'lv' ? `Liderm reģistratūra, ${BUSINESS.centerStreetAddress}, Rīga` : `Reception area at Liderm, ${BUSINESS.centerStreetAddress}, Riga`)
                 : (locale === 'ru' ? 'Интерьер кабинета Sweet Perfect, Dammes iela 46A, Рига' : locale === 'lv' ? 'Sweet Perfect kabineta interjers, Dammes iela 46A, Rīga' : 'Sweet Perfect studio interior, Dammes iela 46A, Riga')}
               width={isCenter ? 880 : 1122}
               height={isCenter ? 1564 : 1402}
@@ -113,7 +125,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
             <h2 className="font-serif text-4xl !text-[#241e20]">{t.services}</h2>
             {slug === 'center' ? (
               <ul className="mt-6 space-y-1">
-                {DEVICES.map(device => (
+                {CENTER_DEVICES.map(device => (
                   <li key={device.slug} className={isCenter ? "border-b border-[#e3d6c9] last:border-0" : "border-b border-[#f0dce4] last:border-0"}>
                     <a href={`/${locale}/cabinet/center/device/${device.slug}`}
                       className="group flex min-h-16 items-center justify-between gap-3 rounded-lg py-3 text-base text-[#514238] transition hover:bg-[#f2e7da] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9c6751]">
@@ -128,13 +140,18 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
                 {office.services.map(service => <li key={service} className="flex items-start gap-3 border-b border-[#f0dce4] pb-4 text-base text-[#4f4148]"><span className="text-[#be839a]">✦</span>{service}</li>)}
               </ul>
             )}
+            {isCenter && <p className="mt-5 text-base text-[#594a41]">{CENTER_INJECTIONS[locale]}</p>}
             <p className={`mt-5 text-sm ${isCenter ? "text-[#826e60]" : "text-[#7b6770]"}`}>{t.prices}</p>
           </section>
           <section className={`rounded-[2rem] border p-7 backdrop-blur-sm md:p-10 ${isCenter ? "border-[#d9c6b4] bg-[#fffaf3]/95 shadow-[0_14px_36px_rgba(91,61,45,0.07)]" : "border-[#f0dce4] bg-white/90"}`}>
             <h2 className="font-serif text-4xl !text-[#241e20]">{t.address}</h2>
             <p className={`mt-5 text-lg leading-8 ${isCenter ? "text-[#594a41]" : "text-[#4f4148]"}`}>{office.address}</p>
             <iframe title={t.map} className={`mt-6 h-72 w-full rounded-xl border ${isCenter ? "border-[#d9c6b4]" : "border-[#f0dce4]"}`} src={slug === 'imanta' ? BUSINESS.googleMapsEmbed : BUSINESS.centerGoogleMapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-            {slug === 'imanta' && (
+            {isCenter ? (
+              <a href={BUSINESS.centerGoogleMapsDirections} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 items-center rounded-full border border-[#d9c4b1] bg-[#fffaf3] px-5 py-3 text-sm font-semibold text-[#795344]">
+                {locale === 'ru' ? 'Liderm в Google Картах' : locale === 'lv' ? 'Liderm Google kartēs' : 'Liderm on Google Maps'} <span aria-hidden="true" className="ml-2">↗</span>
+              </a>
+            ) : (
               <a href={BUSINESS.googleMapsDirections} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 items-center rounded-full border border-[#e7cbd5] bg-white/95 px-5 py-3 text-sm font-semibold text-[#8e526d] transition hover:bg-[#f9edf2]">
                 {locale === 'ru' ? 'Sweet Perfect в Google Картах' : locale === 'lv' ? 'Sweet Perfect Google kartēs' : 'Sweet Perfect on Google Maps'} <span aria-hidden="true" className="ml-2">↗</span>
               </a>
