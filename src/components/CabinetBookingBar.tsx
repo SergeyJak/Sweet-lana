@@ -52,7 +52,7 @@ export default function CabinetBookingBar({locale,cabinet,whatsapp}:{locale:Loca
    </nav>
    <dialog ref={dialog} onClose={()=>setOpen(false)} onCancel={e=>{if(saving)e.preventDefault()}} onClick={e=>{if(e.target===e.currentTarget)close()}} aria-label={c.title} className="m-auto max-h-[90dvh] w-[calc(100%_-_1rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-0 text-[#33232b] shadow-xl backdrop:bg-black/50">
      <div className="space-y-4 p-4 sm:p-6">
-       <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">{c.title}</h2><p className="text-sm opacity-70">{center?'Liderm · Hanzas iela 18':'Sweet Perfect · Dammes iela 46A'}</p></div><button type="button" onClick={close} disabled={saving} aria-label={c.close} className="h-11 w-11 shrink-0 rounded-lg border text-xl">×</button></div>
+       <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">{c.title}</h2><p className="text-sm opacity-70">{center?`Liderm · ${BUSINESS.centerStreetAddress}`:'Sweet Perfect · Dammes iela 46A'}</p></div><button type="button" onClick={close} disabled={saving} aria-label={c.close} className="h-11 w-11 shrink-0 rounded-lg border text-xl">×</button></div>
        {done?<div role="status" className="space-y-4"><p>{c.done}</p><button type="button" onClick={close} className="min-h-11 w-full rounded-lg bg-[#633b51] text-white">{c.close}</button></div>:<>
          {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
          {slot?<form onSubmit={submit} className="space-y-3">

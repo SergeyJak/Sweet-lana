@@ -14,7 +14,7 @@ The owner approved active organic visibility for Google and ChatGPT Search on 20
 
 - Preserve crawlable, indexable public landing pages, working robots.txt/sitemap, and canonical/hreflang. Do not add global noindex.
 - Maintain three real language versions (LV/RU/EN) with unique metadata and localized SEO copy; avoid publishing machine-stuffed keyword lists.
-- Keep dedicated search-relevant pages for Imanta (Dammes iela 46A) and Liderm (Hanzas iela 18), with their actual services and local details. Do not merge all services onto one generic page.
+- Keep dedicated search-relevant pages for Imanta (Dammes iela 46A) and Liderm (Hanzas iela 24-2N), with their actual services and local details. Do not merge all services onto one generic page.
 - Prefer genuinely useful content by customer concern/treatment, with accurate medical phrasing, credible qualifications, and real images; never invent claims, customer testimonials, costs, certifications, or reviews.
 - Preserve mobile UX, performance, accessibility, internal links and visitor clarity.
 - Keep unpublished content, admin, login and APIs out of search. Verify live publication on Railway, not just GitHub commits.

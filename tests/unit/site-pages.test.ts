@@ -100,13 +100,25 @@ it.each(['lv', 'ru', 'en'] as const)('points the Imanta map to the Sweet Perfect
   expect(BUSINESS.googleMapsDirections).toBe(BUSINESS.googleReviewsUrl)
 })
 
-it.each(['lv', 'ru', 'en'] as const)('shows the confirmed Hanzas 18 address and map for the centre in %s', async (locale) => {
+it.each(['lv', 'ru', 'en'] as const)('shows the confirmed Hanzas 24-2N address and map for the centre in %s', async (locale) => {
   const html = renderToStaticMarkup(await CabinetPage({ params: Promise.resolve({ locale, slug: 'center' }) }))
-  expect(html).toContain('Hanzas iela 18')
-  expect(html).toContain('Hanzas%20iela%2018')
+  expect(html).toContain('Hanzas iela 24-2N')
+  expect(html).toContain('56.9629133%2C24.1046806')
+  expect(new URL(BUSINESS.centerGoogleMapsDirections).searchParams.get('query')).toBe('56.9629133,24.1046806')
+  expect(html).not.toContain('Hanzas iela 18')
+  const imanta = renderToStaticMarkup(await CabinetPage({ params: Promise.resolve({ locale, slug: 'imanta' }) }))
+  const biorevitalization = {lv: 'Biorevitalizācija', ru: 'Биоревитализация', en: 'Biorevitalization'}[locale]
+  expect(imanta).toContain(biorevitalization)
+  expect(html).toContain(biorevitalization)
+  expect(imanta).toContain('PDNR')
+  expect(html).toContain('PDNR')
+  for (const slug of ['lumecca-peak-515', 'sylfirm-x', 'lasemd-ultra']) {
+    expect(html).toContain(`href="/${locale}/cabinet/center/device/${slug}"`)
+    expect(imanta).not.toContain(`href="/${locale}/cabinet/center/device/${slug}"`)
+  }
   expect(html).not.toMatch(/address to be confirmed|adrese vēl tiks precizēta|адрес уточняется/i)
   const home = renderToStaticMarkup(await Home({ params: Promise.resolve({ locale }) }))
-  expect(home).toContain('Hanzas iela 18')
+  expect(home).toContain('Hanzas iela 24-2N')
 })
 
 it('serves prebuilt local image assets instead of invoking the runtime optimizer on landing pages', async () => {

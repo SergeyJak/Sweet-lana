@@ -35,10 +35,10 @@ export default async function DeviceDetailPage({params}: {params:Promise<Params>
   const info=getPublicDeviceCopy(slug, locale)
   const ui=DEVICE_UI[locale]
   const message=locale==='lv'
-     ? `Labdien! Vēlos konsultāciju par ${device.name} procedūru Liderm (Hanzas iela 18).`
+     ? `Labdien! Vēlos konsultāciju par ${device.name} procedūru Liderm (${BUSINESS.centerStreetAddress}).`
      : locale==='ru'
-     ? `Здравствуйте! Хочу проконсультироваться по процедуре ${device.name} в Liderm (Hanzas iela 18).`
-     : `Hello! I would like to ask about the ${device.name} treatment at Liderm (Hanzas iela 18).`
+     ? `Здравствуйте! Хочу проконсультироваться по процедуре ${device.name} в Liderm (${BUSINESS.centerStreetAddress}).`
+     : `Hello! I would like to ask about the ${device.name} treatment at Liderm (${BUSINESS.centerStreetAddress}).`
 
   return (
     <div className="relative min-h-screen bg-[#f5f0e9] text-[#3d302b]">
