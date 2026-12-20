@@ -7,7 +7,7 @@ import { getHreflangAlternates, getOpenGraphLocale, isValidLocale } from '@/lib/
 
 const seo = {
   ru: { title: 'Светлана Петрова — косметолог в Риге | Lana Sweet Perfect', description: 'Светлана Петрова, косметолог в Риге: чистка лица и уход за кожей, приём в Иманте и центре. Morpheus8 и IPL Lumecca в Liderm. Адреса и запись.' },
-  lv: { title: 'Svetlana Petrova — kosmetoloģe Rīgā | Lana Sweet Perfect', description: 'Svetlana Petrova, kosmētiķe Rīgā: sejas ādas tīrīšana un kopšana. Pieņem Imantā un centrā. Morpheus8 un IPL Lumecca klīnikā Liderm. Adreses un pieraksts.' },
+  lv: { title: 'Kosmetologs Rīgā | Sweet Perfect', description: 'Kosmetologs Rīgā: sejas ādas tīrīšana un kopšana pie Svetlanas Petrovas. Pieņem Imantā un centrā. Morpheus8 un IPL Lumecca klīnikā Liderm.' },
   en: { title: 'Svetlana Petrova — cosmetologist in Riga | Lana Sweet Perfect', description: 'Facial cleansing and skincare with Riga cosmetologist Svetlana Petrova. Visit in Imanta or central Riga. Morpheus8 and IPL Lumecca at Liderm.' },
 } as const
 

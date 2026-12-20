@@ -7,6 +7,17 @@ import { generateMetadata as cabinetMetadata } from '@/app/[locale]/cabinet/[slu
 import OpenGraphImage from '@/app/[locale]/opengraph-image'
 
 describe('public search descriptions and the share card', () => {
+  it('uses the Latvian search wording on the home and Imanta pages', async () => {
+    const home = await homeMetadata({ params: Promise.resolve({ locale: 'lv' }) })
+    const studio = await cabinetMetadata({ params: Promise.resolve({ locale: 'lv', slug: 'imanta' }) })
+    expect(home.title).toBe('Kosmetologs Rīgā | Sweet Perfect')
+    expect(studio.title).toBe('Kosmetologs Imantā, Rīgā | Sweet Perfect | Svetlana Petrova')
+    for (const meta of [home, studio]) {
+      expect(meta.description).toMatch(/^Kosmetologs (Rīgā|Imantā):/)
+      expect(meta.openGraph?.title).toBe(meta.title)
+    }
+  })
+
   it.each([
     ['lv', 'sejas ādas tīrīšana', 'Imantā'],
     ['ru', 'чистка лица', 'Иманте'],
