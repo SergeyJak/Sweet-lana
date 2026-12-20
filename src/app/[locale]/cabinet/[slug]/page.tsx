@@ -33,14 +33,14 @@ export function generateStaticParams() {
 }
 
 const cabinetSeoTitles = {
-  lv: { imanta:'Kosmētiķe Imantā, Rīgā | Sweet Perfect', center:'Aparātu kosmetoloģija Rīgas centrā | Liderm' },
+  lv: { imanta:'Kosmetologs Imantā, Rīgā | Sweet Perfect', center:'Aparātu kosmetoloģija Rīgas centrā | Liderm' },
   ru: { imanta:'Косметолог в Иманте, Рига | Sweet Perfect', center:'Аппаратная косметология в центре Риги | Liderm' },
   en: { imanta:'Cosmetologist in Imanta, Riga | Sweet Perfect', center:'Device-based cosmetology in central Riga | Liderm' },
 } as const
 
 const cabinetSeoDescriptions = {
   lv: {
-    imanta: 'Kosmētiķe Svetlana Petrova Imantā: biorevitalizācija, estētiskās injekcijas un sejas kopšana. Sweet Perfect, Dammes iela 46A. Pieraksts tiešsaistē.',
+    imanta: 'Kosmetologs Imantā: Svetlana Petrova piedāvā biorevitalizāciju, estētiskās injekcijas un sejas ādas kopšanu. Sweet Perfect, Dammes iela 46A. Pieraksts tiešsaistē.',
     center: `IPL Lumecca, Sylfirm X, LaseMD Ultra, biorevitalizācija un Morpheus8 pie Svetlanas Petrovas. Liderm, ${BUSINESS.centerStreetAddress}, Rīga.`,
   },
   ru: {
