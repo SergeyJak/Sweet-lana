@@ -225,9 +225,12 @@ test('GA4 loads only after consent and stops after withdrawal', async ({page}) =
     googleRequests++
     return route.fulfill({ contentType: 'application/javascript', body: '' })
   })
-  await page.goto('/lv/cabinet/imanta')
+  await page.goto('/lv')
   const notice = page.getByRole('region', {name:'Sīkdatņu iestatījumi'})
   await expect(notice).toBeVisible()
+  await notice.getByText('Informācija par analītiku un privātumu', {exact:true}).click()
+  await expect(notice.getByText(/2 mēneši/)).toBeVisible()
+  await notice.getByText('Informācija par analītiku un privātumu', {exact:true}).click()
   await notice.getByRole('button', {name:'Tikai nepieciešamās'}).click()
   await page.reload()
   await expect(notice).toHaveCount(0)
@@ -241,17 +244,24 @@ test('GA4 loads only after consent and stops after withdrawal', async ({page}) =
   await link.click()
   const whatsAppEvents = () => page.evaluate(() => (window.dataLayer ?? []).map(args => Array.from(args))
     .filter(args => args[0] === 'event' && args[1] === 'whatsapp_click'))
-  expect(await whatsAppEvents()).toEqual([['event','whatsapp_click',{
-    send_to: process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID, page_location: 'https://sweetperfect.lv/lv/cabinet/imanta',
-  }]])
+  expect(await whatsAppEvents()).toHaveLength(0)
+  await page.goto('/lv/cabinet/imanta')
+  await expect(page.getByRole('button', {name:'Sīkdatņu iestatījumi'})).toBeVisible()
+  await expect(notice).toHaveCount(0)
+  expect(await page.locator('#sweet-lana-google-analytics').count()).toBe(0)
+  expect(googleRequests).toBe(1)
+  expect(await whatsAppEvents()).toHaveLength(0)
+  await page.goto('/lv')
+  await expect.poll(() => googleRequests).toBe(2)
 
   await page.getByRole('button', {name:'Sīkdatņu iestatījumi'}).click()
   await notice.getByRole('button', {name:'Tikai nepieciešamās'}).click()
+  await link.evaluate(el => el.addEventListener('click', event => event.preventDefault()))
   await link.click()
-  expect(await whatsAppEvents()).toHaveLength(1)
+  expect(await whatsAppEvents()).toHaveLength(0)
   await page.reload()
   await expect(notice).toHaveCount(0)
-  expect(googleRequests).toBe(1)
+  expect(googleRequests).toBe(2)
 })
 
 test('booking is scoped to the cabinet and submits a pending request',async({page})=>{
@@ -310,7 +320,5 @@ test('booking is scoped to the cabinet and submits a pending request',async({pag
   expect(submitted).toHaveLength(2)
   expect(submitted[0]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:60})
   expect(submitted[1]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:90})
-  if (gaId) expect(await bookingEvents()).toEqual([['event','booking_request_submitted',{
-    send_to: gaId, page_location: 'https://sweetperfect.lv/ru/cabinet/imanta',
-  }]])
+  expect(await bookingEvents()).toHaveLength(0)
 })
