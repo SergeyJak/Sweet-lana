@@ -41,7 +41,7 @@ const copy = {
 export default function CookieConsent({ locale, id }: { locale: Locale; id: string }) {
   const c = copy[locale]
   const pathname = usePathname()
-  const [choice, setChoice] = useState<AnalyticsConsent | null>(null)
+  const [choice, setChoice] = useState<AnalyticsConsent | null | undefined>(undefined)
   const [visible, setVisible] = useState(false)
   const sessionChoice = useRef<AnalyticsConsent | null>(null)
 
@@ -50,6 +50,7 @@ export default function CookieConsent({ locale, id }: { locale: Locale; id: stri
       if (sessionChoice.current) return
       let saved: AnalyticsConsent | null = null
       try { saved = readAnalyticsConsent(localStorage.getItem(consentKey)) } catch {}
+      if (saved !== 'analytics') setAnalyticsConsent(id, saved)
       setChoice(saved)
       setVisible(!saved)
     }
@@ -69,6 +70,7 @@ export default function CookieConsent({ locale, id }: { locale: Locale; id: stri
   }, [id])
 
   useEffect(() => {
+    if (choice === undefined) return
     if (choice === 'analytics' && isAnalyticsPage(pathname)) {
       setAnalyticsConsent(id, choice)
       trackAnalyticsPage(pathname)
