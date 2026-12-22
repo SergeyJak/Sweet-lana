@@ -196,7 +196,8 @@ test('contact links fit narrow screens and keep their destinations', async ({ pa
 })
 
 
-test('anonymous analytics has no consent popup or browser identifiers', async ({page}) => {
+test('anonymous analytics has no consent popup or browser identifiers without GA4', async ({page}) => {
+  test.skip(Boolean(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID), 'Build with no GA4 ID')
   const events: unknown[]=[]
   await page.route('**/api/traffic', async route => {
     if(route.request().method()==='GET') return route.fulfill({json:{enabled:true}})
@@ -207,6 +208,7 @@ test('anonymous analytics has no consent popup or browser identifiers', async ({
   await page.goto('/lv')
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sweet-lana-traffic-visitor'))).toBeNull()
   await expect(page.getByRole('button',{name:'Analītikas iestatījumi'})).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Sīkdatņu iestatījumi'})).toHaveCount(0)
   await expect(page.getByRole('complementary',{name:'Apmeklējumu statistika'})).toHaveCount(0)
   expect(events).toHaveLength(0)
   const link=page.getByRole('link',{name:'WhatsApp',exact:true}).last()
@@ -216,10 +218,55 @@ test('anonymous analytics has no consent popup or browser identifiers', async ({
   expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('sweet-lana-traffic-')))).toEqual([])
 })
 
+test('GA4 loads only after consent and stops after withdrawal', async ({page}) => {
+  test.skip(!process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID, 'Build with a test GA4 ID')
+  let googleRequests = 0
+  await page.route(/googletagmanager\.com|google-analytics\.com/, route => {
+    googleRequests++
+    return route.fulfill({ contentType: 'application/javascript', body: '' })
+  })
+  await page.goto('/lv/cabinet/imanta')
+  const notice = page.getByRole('region', {name:'Sīkdatņu iestatījumi'})
+  await expect(notice).toBeVisible()
+  await notice.getByRole('button', {name:'Tikai nepieciešamās'}).click()
+  await page.reload()
+  await expect(notice).toHaveCount(0)
+  expect(googleRequests).toBe(0)
+
+  await page.getByRole('button', {name:'Sīkdatņu iestatījumi'}).click()
+  await notice.getByRole('button', {name:'Atļaut analītiku'}).click()
+  await expect.poll(() => googleRequests).toBe(1)
+  const link = page.getByRole('link',{name:'WhatsApp',exact:true}).last()
+  await link.evaluate(el => el.addEventListener('click', event => event.preventDefault()))
+  await link.click()
+  const whatsAppEvents = () => page.evaluate(() => (window.dataLayer ?? []).map(args => Array.from(args))
+    .filter(args => args[0] === 'event' && args[1] === 'whatsapp_click'))
+  expect(await whatsAppEvents()).toEqual([['event','whatsapp_click',{
+    send_to: process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID, page_location: 'https://sweetperfect.lv/lv/cabinet/imanta',
+  }]])
+
+  await page.getByRole('button', {name:'Sīkdatņu iestatījumi'}).click()
+  await notice.getByRole('button', {name:'Tikai nepieciešamās'}).click()
+  await link.click()
+  expect(await whatsAppEvents()).toHaveLength(1)
+  await page.reload()
+  await expect(notice).toHaveCount(0)
+  expect(googleRequests).toBe(1)
+})
+
 test('booking is scoped to the cabinet and submits a pending request',async({page})=>{
   const {rigaClock,addDays}=await import('../../src/lib/booking-model')
   const today=rigaClock().date,day=addDays(today,1),month=day.slice(0,7)
   const submitted:unknown[]=[]
+  const gaId = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID
+  if (gaId) {
+    await page.route(/googletagmanager\.com|google-analytics\.com/, route =>
+      route.fulfill({ contentType: 'application/javascript', body: '' }))
+    await page.addInitScript(() => localStorage.setItem('sweet-perfect-analytics-consent-v1',
+      JSON.stringify({choice:'analytics', expires: Date.now() + 60_000})))
+  }
+  const bookingEvents = () => page.evaluate(() => (window.dataLayer ?? []).map(args => Array.from(args))
+    .filter(args => args[0] === 'event' && args[1] === 'booking_request_submitted'))
   let duration=60
   await page.route('**/api/appointments?**',async r=>{
     const q=new URL(r.request().url()).searchParams
@@ -251,6 +298,7 @@ test('booking is scoped to the cabinet and submits a pending request',async({pag
   await dialog.getByRole('checkbox').check()
   await dialog.getByRole('button',{name:'Отправить заявку'}).click()
   await expect(dialog.getByRole('alert')).toContainText('Длительность визита изменилась')
+  expect(await bookingEvents()).toHaveLength(0)
   await expect(dialog.getByRole('button',{name:day,exact:true})).toBeEnabled()
   await dialog.getByRole('button',{name:'10:00',exact:true}).click()
   await expect(dialog.getByText('90 мин',{exact:false})).toBeVisible()
@@ -262,4 +310,7 @@ test('booking is scoped to the cabinet and submits a pending request',async({pag
   expect(submitted).toHaveLength(2)
   expect(submitted[0]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:60})
   expect(submitted[1]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:90})
+  if (gaId) expect(await bookingEvents()).toEqual([['event','booking_request_submitted',{
+    send_to: gaId, page_location: 'https://sweetperfect.lv/ru/cabinet/imanta',
+  }]])
 })
