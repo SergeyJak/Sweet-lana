@@ -4,7 +4,6 @@ import { BUSINESS } from '@/lib/business'
 import { rigaClock,addDays,type Cabinet } from '@/lib/booking-model'
 import type {Locale} from '@/lib/i18n'
 import BookingCalendar from '@/components/BookingCalendar'
-import { trackAnalyticsConversion } from '@/lib/analytics'
 type Availability={enabled:boolean;today:string;last:string;duration:number;slotDurations?:Record<string,Record<string,number>>;days:Record<string,string[]>}
 const copy={
 ru:{book:'Запись',title:'Онлайн-запись',close:'Закрыть',time:'Свободное время',empty:'В этом месяце нет свободных окон.',choose:'Выберите день',loading:'Загрузка…',name:'Имя',phone:'Телефон',note:'Дополнительная информация (необязательно)',hint:'Не указывайте медицинские данные. Имя и телефон нужны для организации визита. Данные записи хранятся до 90 дней после даты визита.',consent:'Разрешаю использовать мои данные для организации и подтверждения записи.',send:'Отправить заявку',back:'Изменить время',done:'Заявка отправлена. Светлана свяжется с вами для подтверждения.',error:'Не удалось загрузить данные. Попробуйте ещё раз.',changed:'Длительность визита изменилась. Выберите время заново.',busy:'Это время уже недоступно. Выберите другое.',invalid:'Проверьте имя и номер телефона.',limit:'Слишком много заявок. Попробуйте позже.',retry:'Повторить',minutes:'мин',pending:'Запись требует подтверждения специалиста.'},
@@ -42,7 +41,6 @@ export default function CabinetBookingBar({locale,cabinet,whatsapp}:{locale:Loca
      if(r.status===400)throw Error(c.invalid)
      if(!r.ok)throw Error(c.error)
      setDone(true);setSlot('');setDay('');setRevision(n=>n+1)
-     if (r.status === 201) trackAnalyticsConversion('booking_request_submitted')
    }catch(e){setError(e instanceof Error?e.message:c.error)}finally{setSaving(false)}
  }
  const today=data?.today||rigaClock().date,last=data?.last||addDays(today,60)
