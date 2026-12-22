@@ -20,7 +20,6 @@ declare global {
 export type AnalyticsConsent = 'analytics' | 'essential'
 export const consentKey = 'sweet-perfect-analytics-consent-v1'
 export const consentLifetime = 180 * 24 * 60 * 60 * 1000
-type Conversion = 'booking_request_submitted' | 'whatsapp_click'
 
 let activeId: string | undefined
 let lastPage: string | undefined
@@ -39,11 +38,13 @@ export function readAnalyticsConsent(value: string | null, now = Date.now()): An
   }
 }
 
+export function isAnalyticsPage(pathname: string) {
+  return /^\/(lv|ru|en)\/?$/.test(pathname)
+}
+
 function safePage(pathname: string) {
   const match = /^\/(lv|ru|en)(?=\/|$)/.exec(pathname)
-  const locale = match?.[1] ?? 'lv'
-  const cabinet = /^\/(?:lv|ru|en)\/cabinet\/(imanta|center)\/?$/.exec(pathname)?.[1]
-  return site + '/' + locale + (cabinet ? '/cabinet/' + cabinet : '')
+  return site + '/' + (match?.[1] ?? 'lv')
 }
 
 function safeReferrer() {
@@ -67,6 +68,10 @@ export function setAnalyticsConsent(id: string, choice: AnalyticsConsent | null)
         document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${location.hostname}; Secure; SameSite=Lax`
       }
     }
+    return
+  }
+  if (!isAnalyticsPage(location.pathname)) {
+    pauseAnalytics(id)
     return
   }
   if (activeId === id) return
@@ -115,7 +120,7 @@ export function pauseAnalytics(id: string) {
 }
 
 export function trackAnalyticsPage(pathname: string) {
-  if (!activeId || lastPage === pathname) return
+  if (!activeId || !isAnalyticsPage(pathname) || lastPage === pathname) return
   lastPage = pathname
   const page = { page_location: safePage(pathname) }
   const gtag = window.gtag
@@ -123,20 +128,3 @@ export function trackAnalyticsPage(pathname: string) {
   gtag?.('event', 'page_view', { ...page, send_to: activeId })
 }
 
-export function trackAnalyticsConversion(event: Conversion) {
-  if (!activeId || (event !== 'booking_request_submitted' && event !== 'whatsapp_click')) return
-  window.gtag?.('event', event, {
-    send_to: activeId,
-    page_location: safePage(location.pathname),
-  })
-}
-
-export function isWhatsAppLink(href: string) {
-  try {
-    const url = new URL(href)
-    return url.protocol === 'https:' &&
-      (url.hostname === 'wa.me' || url.hostname === 'whatsapp.com' || url.hostname.endsWith('.whatsapp.com'))
-  } catch {
-    return false
-  }
-}
