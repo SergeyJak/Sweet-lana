@@ -1,92 +1,105 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import Button from '@/components/Button'
-import { initializeAnalytics, type AnalyticsConfig } from '@/lib/analytics'
-import { useLanguage } from '@/lib/LanguageContext'
+import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import type { Locale } from '@/lib/i18n'
+import {
+  consentKey, consentLifetime, isWhatsAppLink, pauseAnalytics, readAnalyticsConsent,
+  setAnalyticsConsent, trackAnalyticsConversion, trackAnalyticsPage, type AnalyticsConsent,
+} from '@/lib/analytics'
 
-export default function CookieConsent({
-  googleAnalyticsId,
-  facebookPixelId,
-}: AnalyticsConfig) {
-  const { t } = useLanguage()
-  const [isVisible, setIsVisible] = useState(false)
-  const [consent, setConsent] = useState<string | null>(null)
+const copy = {
+  lv: {
+    settings: 'Sīkdatņu iestatījumi',
+    description: 'Ar jūsu piekrišanu Sweet Perfect izmanto Google Analytics, lai mērītu vietnes apmeklējumus, nosūtīto pieraksta pieteikumu un WhatsApp klikšķu skaitu. Pieteikuma dati netiek nosūtīti Google. Analītikas sīkdatnes darbojas līdz 90 dienām. Izvēli var mainīt jebkurā laikā.',
+    decline: 'Tikai nepieciešamās', accept: 'Atļaut analītiku',
+  },
+  ru: {
+    settings: 'Настройки cookies',
+    description: 'С вашего согласия Sweet Perfect использует Google Analytics для подсчёта посещений сайта, отправленных заявок на запись и переходов в WhatsApp. Данные заявок не передаются Google. Аналитические cookies действуют до 90 дней. Вы можете изменить выбор в любое время.',
+    decline: 'Только необходимые', accept: 'Разрешить аналитику',
+  },
+  en: {
+    settings: 'Cookie settings',
+    description: 'With your permission, Sweet Perfect uses Google Analytics to count website visits, submitted appointment requests and WhatsApp clicks. Appointment details are never sent to Google. Analytics cookies last up to 90 days. You can change your choice at any time.',
+    decline: 'Essential only', accept: 'Allow analytics',
+  },
+}
+
+export default function CookieConsent({ locale, id }: { locale: Locale; id: string }) {
+  const c = copy[locale]
+  const pathname = usePathname()
+  const [choice, setChoice] = useState<AnalyticsConsent | null>(null)
+  const [visible, setVisible] = useState(false)
+  const sessionChoice = useRef<AnalyticsConsent | null>(null)
 
   useEffect(() => {
-    let stored: string | null = null
-    try {
-      stored = localStorage.getItem('cookie-consent')
-    } catch {
-      // If storage is blocked, ask for consent for this session.
+    function sync() {
+      if (sessionChoice.current) return
+      let saved: AnalyticsConsent | null = null
+      try { saved = readAnalyticsConsent(localStorage.getItem(consentKey)) } catch {}
+      setAnalyticsConsent(id, saved)
+      setChoice(saved)
+      setVisible(!saved)
     }
-    if (stored === 'all' || stored === 'essential') {
-      setConsent(stored)
-      return
+
+    function onStorage(event: StorageEvent) {
+      if (event.key === consentKey || event.key === null) sync()
     }
-    const timer = setTimeout(() => setIsVisible(true), 2000)
-    return () => clearTimeout(timer)
-  }, [])
+
+    function onClick(event: MouseEvent) {
+      if (event.type === 'auxclick' && event.button !== 1) return
+      if (!(event.target instanceof Element)) return
+      const link = event.target.closest<HTMLAnchorElement>('a[href]')
+      if (link && isWhatsAppLink(link.href)) trackAnalyticsConversion('whatsapp_click')
+    }
+
+    sync()
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('focus', sync)
+    document.addEventListener('click', onClick)
+    document.addEventListener('auxclick', onClick)
+    return () => {
+      pauseAnalytics(id)
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('focus', sync)
+      document.removeEventListener('click', onClick)
+      document.removeEventListener('auxclick', onClick)
+    }
+  }, [id])
 
   useEffect(() => {
-    initializeAnalytics(consent, { googleAnalyticsId, facebookPixelId })
-  }, [consent, googleAnalyticsId, facebookPixelId])
+    if (choice === 'analytics') trackAnalyticsPage(pathname)
+  }, [choice, pathname])
 
-  const saveConsent = (value: 'all' | 'essential') => {
+  function choose(value: AnalyticsConsent) {
     try {
-      localStorage.setItem('cookie-consent', value)
+      localStorage.setItem(consentKey, JSON.stringify({ choice: value, expires: Date.now() + consentLifetime }))
     } catch {
-      // The user's choice still applies to this session.
+      sessionChoice.current = value
     }
-    setConsent(value)
-    setIsVisible(false)
+    setAnalyticsConsent(id, value)
+    setChoice(value)
+    setVisible(false)
   }
 
+  const button = 'min-h-11 rounded-lg border border-[#633b51] px-4 py-2 font-semibold'
+
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          className="fixed bottom-0 inset-x-0 z-[100] p-4 md:p-6"
-        >
-          <div className="mx-auto max-w-4xl glass-panel p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 border-accent/20">
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-primary mb-2">
-                {t('common.cookiesTitle') || 'We value your privacy'}
-              </h3>
-              <p className="text-sm text-primary/70 leading-relaxed">
-                {t('common.cookiesDescription') || 
-                  'We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. By clicking "Accept All", you consent to our use of cookies.'}
-                {' '}
-                <a href="#" className="text-accent hover:underline underline-offset-4">
-                  {t('common.privacyPolicy')}
-                </a>
-              </p>
-            </div>
-            <div className="flex flex-shrink-0 gap-3 w-full md:w-auto">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => saveConsent('essential')}
-                className="flex-1 md:flex-none border-primary/10"
-              >
-                {t('common.decline') || 'Decline'}
-              </Button>
-              <Button 
-                variant="secondary" 
-                size="sm" 
-                onClick={() => saveConsent('all')}
-                className="flex-1 md:flex-none"
-              >
-                {t('common.acceptAll') || 'Accept All'}
-              </Button>
-            </div>
+    <div className="bg-white px-5 pb-24 pt-3 text-center text-sm text-[#33232b] md:pb-4">
+      <button type="button" className="min-h-11 underline" onClick={() => setVisible(true)}>
+        {c.settings}
+      </button>
+      {visible && (
+        <section aria-label={c.settings} aria-live="polite" className="fixed inset-x-3 bottom-20 z-[60] mx-auto max-w-2xl rounded-xl border border-[#e7cbd5] bg-white p-4 text-left shadow-xl sm:p-5 md:bottom-6">
+          <h2 className="font-semibold">{c.settings}</h2>
+          <p className="mt-2 leading-relaxed">{c.description}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" className={button} onClick={() => choose('essential')}>{c.decline}</button>
+            <button type="button" className={button} onClick={() => choose('analytics')}>{c.accept}</button>
           </div>
-        </motion.div>
+        </section>
       )}
-    </AnimatePresence>
+    </div>
   )
 }

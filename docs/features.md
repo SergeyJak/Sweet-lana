@@ -26,7 +26,7 @@
 | Фото, WebP и миниатюры | `src/lib/r2-storage.ts` | Новые R2 account/access/secret, bucket и public URL; обработка sharp сохранена |
 | Клиентская галерея с категориями | `src/components/gallery/PublicGallery.tsx` | Передать данные и переводы, при необходимости заменить текущую разметку |
 | Форма записи и Telegram | `src/components/sections/BookingForm.tsx`, `/api/booking` | Новые Telegram bot/chat, `ENABLE_BOOKING_API=true`, тексты в `messages/`, подключение формы |
-| Аналитика после согласия | `CookieConsent.tsx`, `src/lib/analytics.ts` | Подключить компонент, передать новые ID через props `googleAnalyticsId` и `facebookPixelId`, заполнить переводы. Сейчас трекеров на сайте нет |
+| Google Analytics 4 после согласия | `CookieConsent.tsx`, `src/lib/analytics.ts` | Включается при сборке с `NEXT_PUBLIC_GA4_MEASUREMENT_ID`. События сайта передаются только после согласия; подготовку потока и проверку см. в README. |
 | Переключение темы | `ThemeToggle.tsx`, `globals.css` | Подключить переключатель, восстановление сохранённого выбора и проверить контраст новых страниц |
 | Переключение языка и прежние Header/Footer | `LanguageSwitcher.tsx`, `Header.tsx`, `Footer.tsx`, `LanguageContext.tsx` | `LanguageProvider`, заполненные словари; якоря и ссылки адаптировать под текущие страницы |
 | Анимации, UI, хуки | `Reveal`, `PageTransition`, `Button`, `Card`, `FormField`, `Skeleton`, `src/hooks/` | Подключать по мере необходимости; `useLanguage` требует провайдера |
