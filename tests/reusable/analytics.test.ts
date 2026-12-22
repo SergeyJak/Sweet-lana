@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  isWhatsAppLink, readAnalyticsConsent, setAnalyticsConsent,
-  trackAnalyticsConversion, trackAnalyticsPage,
+  isAnalyticsPage, readAnalyticsConsent, setAnalyticsConsent,
+  trackAnalyticsPage,
 } from '@/lib/analytics'
 
 const id = 'G-TEST123'
@@ -9,7 +9,7 @@ const optOut = `ga-disable-${id}`
 const origin = 'https://sweetperfect.lv'
 const scripts: Array<{ id: string; src: string; referrerPolicy: string }> = []
 let browser: { dataLayer?: IArguments[]; [optOut]?: boolean }
-const location = { hostname: 'sweetperfect.lv', pathname: '/lv/cabinet/imanta' }
+const location = { hostname: 'sweetperfect.lv', pathname: '/lv' }
 const cookieWrites: string[] = []
 
 const commands = () => browser.dataLayer?.map(args => Array.from(args)) ?? []
@@ -17,6 +17,7 @@ const events = () => commands().filter(args => args[0] === 'event')
 
 beforeEach(() => {
   scripts.length = 0
+  location.pathname = '/lv'
   cookieWrites.length = 0
   browser = {}
   vi.stubGlobal('window', browser)
@@ -39,7 +40,6 @@ describe('consent-controlled Google Analytics', () => {
   it.each([null, 'essential'] as const)('loads no tag and emits no events for %s', choice => {
     setAnalyticsConsent(id, choice)
     trackAnalyticsPage('/lv')
-    trackAnalyticsConversion('whatsapp_click')
     expect(scripts).toEqual([])
     expect(commands()).toEqual([])
     expect(browser[optOut]).toBe(true)
@@ -63,23 +63,29 @@ describe('consent-controlled Google Analytics', () => {
     expect(JSON.stringify(commands())).not.toContain('PRIVATE')
   })
 
-  it('uses fixed conversion names and only approved page URLs', () => {
+  it('only emits homepage views and never detailed treatment or contact events', () => {
     setAnalyticsConsent(id, 'analytics')
     trackAnalyticsPage('/ru/cabinet/center/device/private-procedure')
-    trackAnalyticsPage('/ru/cabinet/center/device/private-procedure')
-    trackAnalyticsConversion('booking_request_submitted')
-    trackAnalyticsConversion('whatsapp_click')
+    trackAnalyticsPage('/ru/cabinet/imanta')
+    trackAnalyticsPage('/ru')
+    trackAnalyticsPage('/ru')
     expect(events()).toEqual([
       ['event', 'page_view', { page_location: origin + '/ru', send_to: id }],
-      ['event', 'booking_request_submitted', { page_location: origin + '/lv/cabinet/imanta', send_to: id }],
-      ['event', 'whatsapp_click', { page_location: origin + '/lv/cabinet/imanta', send_to: id }],
     ])
+  })
+
+  it('does not load the tag on cabinet, treatment or booking pages even with consent', () => {
+    location.pathname = '/lv/cabinet/imanta'
+    setAnalyticsConsent(id, 'analytics')
+    expect(scripts).toEqual([])
+    expect(events()).toEqual([])
+    expect(browser[optOut]).toBe(true)
   })
 
   it('stops events and expires only its own cookies when consent is withdrawn', () => {
     setAnalyticsConsent(id, 'analytics')
     setAnalyticsConsent(id, 'essential')
-    trackAnalyticsConversion('booking_request_submitted')
+    trackAnalyticsPage('/lv')
     expect(events()).toEqual([])
     expect(browser[optOut]).toBe(true)
     expect(cookieWrites.map(cookie => cookie.split('=')[0]).sort()).toEqual([
@@ -96,10 +102,8 @@ describe('consent-controlled Google Analytics', () => {
     expect(readAnalyticsConsent('{"choice":"analytics","expires":101}', 100)).toBe('analytics')
   })
 
-  it('classifies genuine WhatsApp links without parsing phone or message into event data', () => {
-    expect(isWhatsAppLink('https://wa.me/000?text=private')).toBe(true)
-    expect(isWhatsAppLink('https://api.whatsapp.com/send')).toBe(true)
-    expect(isWhatsAppLink('https://bad-whatsapp.com/send')).toBe(false)
-    expect(isWhatsAppLink('https://wa.me.example.org/')).toBe(false)
+  it('only permits exact localized homepage routes', () => {
+    for (const page of ['/lv', '/ru', '/en/']) expect(isAnalyticsPage(page)).toBe(true)
+    for (const page of ['/lv/cabinet/imanta', '/ru/certificates', '/en/cabinet/center/device/foo', '/admin', '/lv?private=1']) expect(isAnalyticsPage(page)).toBe(false)
   })
 })
