@@ -91,3 +91,32 @@ jobs:
           name: browser-results
           path: test-results
           retention-days: 7
+
+  ga4_privacy:
+    name: GA4 consent and privacy smoke
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+      NEXT_PUBLIC_BASE_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_GA4_MEASUREMENT_ID: G-TEST123
+      ENABLE_ADMIN: 'false'
+      ENABLE_PUBLIC_GALLERY: 'false'
+      ENABLE_BOOKING_API: 'false'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.21.0
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build with test-only GA4 ID
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test consent and absence of booking data in Google Analytics
+        run: npm run test:e2e -- --grep 'GA4 loads|booking is scoped'
