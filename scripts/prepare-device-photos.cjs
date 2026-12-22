@@ -1,8 +1,9 @@
 /* Download and optimize product model photos at build time.
  * We ship the resulting WebP files from our own domain rather than
  * hotlinking remote catalogues on every visitor request.
- * If a vendor URL breaks, deployment fails and the previous healthy
- * version stays live. The URLs below are source references only.
+ * If vendor URLs break, reuse the same model photo from the last healthy
+ * production deployment. Fail rather than substitute an unrelated photo.
+ * The URLs below are source references only.
  */
 const fs = require('node:fs/promises')
 const path = require('node:path')
@@ -81,7 +82,11 @@ async function fetchSource(url) {
 
 async function buildImage({slug, urls}) {
   let lastErr
-  for (const url of urls) {
+  const fallbackUrls = [
+    `https://sweetperfect.lv/devices/${slug}.webp`,
+    `https://sweet-lana.up.railway.app/devices/${slug}.webp`,
+  ]
+  for (const url of [...urls, ...fallbackUrls]) {
     try {
       const bytes = await fetchSource(url)
       const out = path.join(outDir, `${slug}.webp`)
