@@ -328,3 +328,18 @@ test('booking is scoped to the cabinet and submits a pending request',async({pag
   expect(submitted[1]).toMatchObject({cabinet:'imanta',date:day,start:'10:00',name:'Test Client',agreed:true,expectedDuration:90})
   expect(await bookingEvents()).toHaveLength(0)
 })
+
+for(const locale of ['lv','ru','en']) {
+  test(locale+': legal documents are linked and available',async({page})=>{
+    await page.goto('/'+locale)
+    for(const legal of ['privacy','cookies','terms']) {
+      const link=page.locator('footer a[href="/'+locale+'/'+legal+'"]')
+      await expect(link).toBeVisible()
+      await link.click()
+      await expect(page).toHaveURL(new RegExp('/'+locale+'/'+legal+'$'))
+      await expect(page.getByRole('heading',{level:1})).toBeVisible()
+      await expect(page.locator('article a[href="tel:+37126830682"]')).toBeVisible()
+      await page.goto('/'+locale)
+    }
+  })
+}
