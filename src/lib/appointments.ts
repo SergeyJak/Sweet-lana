@@ -29,6 +29,10 @@ function run<T>(now:number,fn:(db:DatabaseSync)=>T){
     }catch(e){db.exec('ROLLBACK');throw e}
   })
 }
+// Run the same retention and pending-expiry rules without any incoming request.
+export function cleanupAppointments(now=Date.now()){
+  run(now,()=>undefined)
+}
 function config(db:DatabaseSync,cabinet:Cabinet):Schedule{
   const row=db.prepare('SELECT config FROM appointment_settings WHERE cabinet=?').get(cabinet)
   return row?parseSchedule(JSON.parse(String(row.config)))||emptySchedule():emptySchedule()
