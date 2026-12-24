@@ -1,3 +1,4 @@
+import { cleanupRejectedReviews } from '@/lib/client-reviews'
 import { adminDataDir } from '@/lib/admin-db'
 import { cleanupAppointments } from '@/lib/appointments'
 
@@ -10,6 +11,8 @@ export function startAppointmentMaintenance() {
   const run = () => {
     try { cleanupAppointments() }
     catch { console.error('[appointments] retention cleanup failed') }
+    try { cleanupRejectedReviews() }
+    catch { console.error('[reviews] retention cleanup failed') }
   }
   run()
   state.sweetPerfectAppointmentMaintenance = setInterval(run, MAINTENANCE_INTERVAL)

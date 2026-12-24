@@ -38,6 +38,7 @@ export default function ReviewsAdmin() {
   const visible=items.filter(r=>(source==='all'||r.source===source)&&(status==='all'||r.status===status))
   const count=(s:ReviewStatus)=>items.filter(r=>r.status===s).length
   return <section className="space-y-4">
+    <p className="text-sm">Скрытые и отклонённые отзывы с сайта можно восстановить в течение 30 дней. Затем ежедневная очистка удалит их из базы.</p>
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm"><span>Всего: <strong>{items.length}</strong></span><span>На модерации: <strong>{count('pending')}</strong></span><span>Опубликовано: <strong>{count('published')}</strong></span><span>Скрыто: <strong>{count('rejected')}</strong></span></div>
     <div className="flex flex-wrap items-end gap-3">
       <label className="text-sm">Источник<select className={'mt-1 block '+button} value={source} onChange={e=>setSource(e.target.value as typeof source)}><option value="all">Все источники</option><option value="google">Google</option><option value="site">Сайт</option></select></label>
