@@ -3,7 +3,8 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {emptySchedule,weekday,parseIntervals,rigaInstant,validBookingTime,PENDING_HOLD_MS,adminDateForMonth} from '@/lib/booking-model'
-import {availability,saveSchedule,saveScheduleSettings,saveDay,createAppointment,bookingAdmin,updateAppointment} from '@/lib/appointments'
+import {withAdminDb} from '@/lib/admin-db'
+import {cleanupAppointments,availability,saveSchedule,saveScheduleSettings,saveDay,createAppointment,bookingAdmin,updateAppointment} from '@/lib/appointments'
 const now=Date.parse('2026-12-06T08:00:00Z'),date='2026-12-07'
 let dir:string
 beforeEach(()=>{dir=mkdtempSync(join(tmpdir(),'booking-'));vi.stubEnv('ADMIN_DATA_DIR',dir)})
@@ -130,4 +131,25 @@ it('patches cabinet settings without removing weekly or date-specific hours',()=
   })
   expect(bookingAdmin('center',date,now).schedule).toEqual(original)
   expect(()=>saveScheduleSettings('imanta',{week:[]},now)).toThrow('invalid_schedule')
+})
+
+it('cleans stored appointments without any booking request, preserving the 90-day boundary and future visits',()=>{
+  setup('imanta')
+  withAdminDb(db=>{
+    const insert=db.prepare('INSERT INTO appointments VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+    for(const [id,day,status] of [
+      ['old','2026-09-06','confirmed'],
+      ['boundary','2026-09-07','cancelled'],
+      ['future','2026-12-07','confirmed'],
+      ['pending','2026-12-08','pending'],
+    ]) insert.run(id,'imanta',day,'09:00','10:00','Test','+37120000000','','en',status,now-PENDING_HOLD_MS)
+  })
+  cleanupAppointments(now)
+  cleanupAppointments(now)
+  const rows=withAdminDb(db=>db.prepare('SELECT id,status FROM appointments ORDER BY id').all())
+  expect(rows).toEqual([
+    {id:'boundary',status:'cancelled'},
+    {id:'future',status:'confirmed'},
+    {id:'pending',status:'expired'},
+  ])
 })
