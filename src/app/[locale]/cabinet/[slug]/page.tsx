@@ -1,3 +1,4 @@
+import ConsentMap from '@/components/ConsentMap'
 import { shareImageMetadata } from '@/lib/seo/share-image'
 import CabinetBookingBar from '@/components/CabinetBookingBar'
 import SiteHeader from '@/components/SiteHeader'
@@ -146,7 +147,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
           <section className={`rounded-[2rem] border p-7 backdrop-blur-sm md:p-10 ${isCenter ? "border-[#d9c6b4] bg-[#fffaf3]/95 shadow-[0_14px_36px_rgba(91,61,45,0.07)]" : "border-[#f0dce4] bg-white/90"}`}>
             <h2 className="font-serif text-4xl !text-[#241e20]">{t.address}</h2>
             <p className={`mt-5 text-lg leading-8 ${isCenter ? "text-[#594a41]" : "text-[#4f4148]"}`}>{office.address}</p>
-            <iframe title={t.map} className={`mt-6 h-72 w-full rounded-xl border ${isCenter ? "border-[#d9c6b4]" : "border-[#f0dce4]"}`} src={slug === 'imanta' ? BUSINESS.googleMapsEmbed : BUSINESS.centerGoogleMapsEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            <ConsentMap locale={locale} title={t.map} className={`mt-6 h-72 w-full rounded-xl border ${isCenter ? "border-[#d9c6b4]" : "border-[#f0dce4]"}`} src={slug === 'imanta' ? BUSINESS.googleMapsEmbed : BUSINESS.centerGoogleMapsEmbed} />
             {isCenter ? (
               <a href={BUSINESS.centerGoogleMapsDirections} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 items-center rounded-full border border-[#d9c4b1] bg-[#fffaf3] px-5 py-3 text-sm font-semibold text-[#795344]">
                 {locale === 'ru' ? 'Liderm в Google Картах' : locale === 'lv' ? 'Liderm Google kartēs' : 'Liderm on Google Maps'} <span aria-hidden="true" className="ml-2">↗</span>
