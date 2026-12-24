@@ -20,12 +20,13 @@ function withDb<T>(run: (database: DatabaseSync) => T): T {
   try {
     database.exec(`
       PRAGMA busy_timeout = 5000;
+      PRAGMA secure_delete = ON;
       CREATE TABLE IF NOT EXISTS client_reviews (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, text TEXT NOT NULL,
         rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
         locale TEXT NOT NULL CHECK(locale IN ('lv','ru','en')),
         status TEXT NOT NULL CHECK(status IN ('pending','published','rejected')),
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL, rejected_at INTEGER
       );
       CREATE INDEX IF NOT EXISTS client_reviews_status_created ON client_reviews(status, created_at);
       CREATE TABLE IF NOT EXISTS review_submission_quota (hour INTEGER PRIMARY KEY, count INTEGER NOT NULL);
@@ -34,9 +35,35 @@ function withDb<T>(run: (database: DatabaseSync) => T): T {
       );
       CREATE TABLE IF NOT EXISTS hidden_google_reviews (name TEXT PRIMARY KEY);
     `)
+    if (!hasRejectionDate(database)) {
+      database.exec('BEGIN IMMEDIATE')
+      try {
+        // Another process may have upgraded the database while we waited.
+        if (!hasRejectionDate(database)) database.exec('ALTER TABLE client_reviews ADD COLUMN rejected_at INTEGER')
+        database.exec('COMMIT')
+      } catch (error) {
+        database.exec('ROLLBACK')
+        throw error
+      }
+    }
     return run(database)
   } finally { database.close() }
 }
+function hasRejectionDate(database: DatabaseSync) {
+  return database.prepare("SELECT 1 FROM pragma_table_info('client_reviews') WHERE name='rejected_at'").get()
+}
+
+const recoveryPeriod = 30 * 24 * 60 * 60 * 1000
+
+export function cleanupRejectedReviews(now = Date.now()) {
+  if (!process.env.REVIEWS_DATA_DIR) return
+  withDb(database => {
+    // Older versions only recorded submission time. Give those reviews a full recovery period.
+    database.prepare("UPDATE client_reviews SET rejected_at=? WHERE status='rejected' AND rejected_at IS NULL").run(now)
+    database.prepare("DELETE FROM client_reviews WHERE status='rejected' AND rejected_at<=?").run(now - recoveryPeriod)
+  })
+}
+
 function seedGoogle(database: DatabaseSync) {
   database.exec('BEGIN IMMEDIATE')
   try {
@@ -76,7 +103,12 @@ export async function setReviewStatus(id: string, status: 'published' | 'rejecte
   if (!/^[a-f0-9]{64}$/.test(id)) return false
   return withDb(database => {
     if (source === 'site') {
-      return Number(database.prepare("UPDATE client_reviews SET status=? WHERE id=?").run(status, id).changes) === 1
+      const update = database.prepare(`
+        UPDATE client_reviews
+        SET status=?, rejected_at=CASE WHEN ?='rejected' THEN COALESCE(rejected_at, ?) ELSE NULL END
+        WHERE id=?
+      `)
+      return Number(update.run(status, status, Date.now(), id).changes) === 1
     }
     seedGoogle(database)
     const row = googleRows(database).find(r => googleId(r.name) === id)

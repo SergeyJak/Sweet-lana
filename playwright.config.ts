@@ -42,6 +42,7 @@ export default defineConfig({
     env: {
       ...process.env,
       ADMIN_DATA_DIR: testDataDir || '',
+      REVIEWS_DATA_DIR: testDataDir || '',
       ENABLE_ADMIN: admin ? 'true' : 'false',
       ADMIN_USERNAME: admin ? 'ci-admin' : '',
       ADMIN_PASSWORD: admin ? 'ci-only-password-not-for-production' : '',
