@@ -35,7 +35,7 @@ export default async function LegalDocument({params}: Props) {
       <h2 className="mb-2 text-xl font-semibold">{section.title}</h2>
       <p className="leading-relaxed">{section.text}</p>
     </section>)}
-    <p>{labels.contact}: <a className="underline" href={'tel:'+BUSINESS.phoneE164}>{BUSINESS.phoneDisplay}</a></p>
+    <p>{labels.contact}: Svetlana Petrova · <a className="underline" href={'tel:'+BUSINESS.phoneE164}>{BUSINESS.phoneDisplay}</a></p>
     {legal!=='terms' && <p className="mt-4 flex flex-wrap gap-4">
       <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">{labels.google}</a>
       <a className="underline" href="https://business.safety.google/adsdatatransfers/" target="_blank" rel="noopener noreferrer">{labels.transfers}</a>
