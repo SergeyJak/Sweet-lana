@@ -63,7 +63,7 @@ export function setAnalyticsConsent(id: string, choice: AnalyticsConsent | null)
     pauseAnalytics(id)
     for (const cookie of document.cookie.split(';')) {
       const name = cookie.trim().split('=')[0]
-      if (/^sweetperfect_ga(?:_[A-Z0-9]+)?$/.test(name)) {
+      if (/^(?:sweetperfect_ga|_ga)(?:_[A-Z0-9]+)?$/i.test(name)) {
         document.cookie = `${name}=; Max-Age=0; Path=/; Secure; SameSite=Lax`
         document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${location.hostname}; Secure; SameSite=Lax`
       }
