@@ -66,7 +66,7 @@ describe('organic search visibility', () => {
       expect(urls).toContain(`https://sweetperfect.lv/${locale}/cabinet/center`)
       expect(urls).toContain(`https://sweetperfect.lv/${locale}/certificates`)
       for (const service of SERVICES) {
-        expect(urls).toContain(`https://sweetperfect.lv/${locale}/services/${service.slug}`)
+        expect(urls).toContain(`https://sweetperfect.lv/${locale}/guides/${service.slug}`)
       }
       for (const device of DEVICES) {
         expect(urls).toContain(`https://sweetperfect.lv/${locale}/cabinet/center/device/${device.slug}`)

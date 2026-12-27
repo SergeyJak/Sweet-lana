@@ -8,30 +8,30 @@ export const SERVICES = [
     "slug": "facial-cleansing",
     "lv": [
       "Sejas ādas tīrīšana",
-      "Profesionāla sejas ādas tīrīšana Rīgā",
-      "Sejas kopšana pie Svetlanas Petrovas: ādas stāvokļa izvērtēšana un individuāla tīrīšanas metodes izvēle.",
+      "Sejas ādas tīrīšana: ko ņemt vērā",
+      "Kā atšķiras sejas tīrīšanas pieejas, kam pievērst uzmanību jutīgas ādas gadījumā un ko noskaidrot pirms procedūras.",
       "Kā izvēlas tīrīšanas veidu?",
       "Paplašinātas poras, taukaina vai jutīga āda prasa atšķirīgu pieeju. Speciāliste izvērtē ādas stāvokli un piemeklē piemērotu kopšanu; agresīva tīrīšana nav nepieciešama ikvienam.",
       "Ko pārrunāt pirms vizītes?",
-      "Pastāstiet par pašreizējo mājas kopšanu, jutīgumu un nesen veiktām procedūrām. Varēsiet pārrunāt arī 3D sejas tīrīšanu un turpmāko kopšanas plānu."
+      "Pastāstiet par pašreizējo mājas kopšanu, jutīgumu un nesen veiktām procedūrām. Pajautājiet, kā metode atšķiras no ikdienas sejas mazgāšanas."
     ],
     "ru": [
       "Чистка лица",
-      "Профессиональная чистка лица в Риге",
-      "Уход за кожей у Светланы Петровой: оценка состояния кожи и индивидуальный выбор метода чистки.",
+      "Чистка лица: что важно знать",
+      "Чем отличаются подходы к чистке лица, что учитывать при чувствительной коже и какие вопросы стоит задать перед процедурой.",
       "Как выбирается метод чистки?",
       "Расширенные поры, жирная и чувствительная кожа требуют разного подхода. Специалист оценивает состояние кожи и подбирает уход; интенсивная чистка нужна не всем.",
       "Что обсудить перед визитом?",
-      "Расскажите о домашнем уходе, чувствительности и недавних процедурах. Можно обсудить 3D-чистку лица и дальнейший план ухода."
+      "Расскажите о домашнем уходе, чувствительности и недавних процедурах. Уточните, чем выбранный метод отличается от обычного очищения кожи."
     ],
     "en": [
       "Facial cleansing",
-      "Professional facial cleansing in Riga",
-      "Skincare with Svetlana Petrova: assessment of your skin and individual selection of a cleansing method.",
+      "Facial cleansing: what to know",
+      "How facial cleansing approaches differ, considerations for sensitive skin and questions to ask before a treatment.",
       "How is the cleansing method chosen?",
       "Visible pores, oily skin and sensitive skin call for different approaches. The specialist assesses your skin and selects suitable care; intensive cleansing is not necessary for everyone.",
       "What should you discuss before visiting?",
-      "Tell the specialist about your current skincare, sensitivity and recent treatments. You can also discuss 3D facial cleansing and a follow-up skincare plan."
+      "Tell the specialist about your current skincare, sensitivity and recent treatments. Ask how the proposed method differs from routine cleansing."
     ],
     "related": [
       "biorevitalization",
@@ -42,8 +42,8 @@ export const SERVICES = [
     "slug": "biorevitalization",
     "lv": [
       "Biorevitalizācija",
-      "Biorevitalizācija Rīgā",
-      "Konsultācija par biorevitalizāciju un hialuronskābes preparātiem pie Svetlanas Petrovas Imantā un Rīgas centrā.",
+      "Biorevitalizācija un hialuronskābe",
+      "Informācija par biorevitalizāciju, hialuronskābes preparātiem un jautājumiem, ko pārrunāt pirms estētiskām injekcijām.",
       "Ar ko sākt?",
       "Biorevitalizācija ir estētiskās ādas kopšanas pieeja, kurā bieži izmanto hialuronskābes preparātus. Preparātu, metodi un piemērotību nosaka individuāli.",
       "Kādi jautājumi ir svarīgi?",
@@ -51,8 +51,8 @@ export const SERVICES = [
     ],
     "ru": [
       "Биоревитализация",
-      "Биоревитализация в Риге",
-      "Консультация по биоревитализации и препаратам гиалуроновой кислоты у Светланы Петровой в Иманте и центре Риги.",
+      "Биоревитализация и гиалуроновая кислота",
+      "Информация о биоревитализации, препаратах гиалуроновой кислоты и вопросах перед эстетическими инъекциями.",
       "С чего начать?",
       "Биоревитализация относится к эстетическому уходу за кожей; в таких процедурах часто применяют препараты гиалуроновой кислоты. Конкретный препарат, метод и пригодность подбираются индивидуально.",
       "Какие вопросы важны?",
@@ -60,8 +60,8 @@ export const SERVICES = [
     ],
     "en": [
       "Biorevitalization",
-      "Biorevitalization in Riga",
-      "Consultation on biorevitalization and hyaluronic acid preparations with Svetlana Petrova in Imanta and central Riga.",
+      "Biorevitalization and hyaluronic acid",
+      "Information about biorevitalization, hyaluronic acid preparations and questions to discuss before aesthetic injections.",
       "Where to start?",
       "Biorevitalization is an aesthetic skincare approach often involving hyaluronic acid preparations. The product, method and suitability are assessed individually.",
       "What questions matter?",
@@ -76,8 +76,8 @@ export const SERVICES = [
     "slug": "mesotherapy",
     "lv": [
       "Mezoterapija",
-      "Mezoterapija Rīgā",
-      "Individuāla konsultācija par mezoterapiju un preparātu izvēli pie Svetlanas Petrovas.",
+      "Mezoterapija: metodes un jautājumi",
+      "Kas ir mezoterapija, kā var atšķirties preparāti un kādi jautājumi jānoskaidro pirms procedūras.",
       "Kas atšķir mezoterapiju?",
       "Mezoterapijā izmanto nelielu preparāta daudzumu ievadīšanu ādā. Sastāvs un tehnika var atšķirties, tāpēc procedūras nevar vērtēt tikai pēc nosaukuma.",
       "Pirms procedūras",
@@ -85,8 +85,8 @@ export const SERVICES = [
     ],
     "ru": [
       "Мезотерапия",
-      "Мезотерапия в Риге",
-      "Индивидуальная консультация по мезотерапии и выбору препаратов у Светланы Петровой.",
+      "Мезотерапия: методы и вопросы",
+      "Что такое мезотерапия, чем могут различаться препараты и что стоит уточнить перед процедурой.",
       "Чем отличается мезотерапия?",
       "Мезотерапия предполагает введение небольших количеств препарата в кожу. Состав и техника могут различаться, поэтому оценивать процедуру только по названию недостаточно.",
       "Перед процедурой",
@@ -94,8 +94,8 @@ export const SERVICES = [
     ],
     "en": [
       "Mesotherapy",
-      "Mesotherapy in Riga",
-      "Individual consultation on mesotherapy and preparation selection with Svetlana Petrova.",
+      "Mesotherapy: methods and questions",
+      "What mesotherapy is, how formulations differ and what to clarify before considering treatment.",
       "What distinguishes mesotherapy?",
       "Mesotherapy involves introducing small amounts of a preparation into the skin. Formulations and techniques vary, so the procedure name alone does not establish suitability.",
       "Before treatment",
@@ -110,8 +110,8 @@ export const SERVICES = [
     "slug": "polynucleotides",
     "lv": [
       "Polinukleotīdi",
-      "Polinukleotīdi un PDRN Rīgā",
-      "Konsultācija pie Svetlanas Petrovas par polinukleotīdiem (PN), PDRN un estētiskajām injekcijām.",
+      "Polinukleotīdi un PDRN: kāda ir atšķirība?",
+      "Informācija par polinukleotīdiem (PN), PDRN un estētiskajām injekcijām: atšķirības un pierādījumu ierobežojumi.",
       "PN un PDRN",
       "Polinukleotīdi (PN) un polideoksiribonukleotīdi (PDRN) ir saistītas, bet ne identiskas vielu grupas. Konkrētā preparāta īpašības un lietojums ir jāizvērtē atsevišķi.",
       "Ko noskaidrot?",
@@ -119,8 +119,8 @@ export const SERVICES = [
     ],
     "ru": [
       "Полинуклеотиды",
-      "Полинуклеотиды и PDRN в Риге",
-      "Консультация Светланы Петровой по полинуклеотидам (PN), PDRN и эстетическим инъекциям.",
+      "Полинуклеотиды и PDRN: в чём отличие?",
+      "Информация о полинуклеотидах (PN), PDRN и эстетических инъекциях: отличия и ограничения доказательств.",
       "PN и PDRN",
       "Полинуклеотиды (PN) и полидезоксирибонуклеотиды (PDRN) — родственные, но не идентичные группы веществ. Свойства и назначение конкретного препарата необходимо оценивать отдельно.",
       "Что уточнить?",
@@ -128,8 +128,8 @@ export const SERVICES = [
     ],
     "en": [
       "Polynucleotides",
-      "Polynucleotides and PDRN in Riga",
-      "Consultation with Svetlana Petrova about polynucleotides (PN), PDRN and aesthetic injections.",
+      "Polynucleotides and PDRN: what differs?",
+      "Information about polynucleotides (PN), PDRN and aesthetic injections: differences and limits of current evidence.",
       "PN and PDRN",
       "Polynucleotides (PN) and polydeoxyribonucleotides (PDRN) are related but distinct groups of substances. Each preparation's characteristics and intended use need separate assessment.",
       "What should you clarify?",
@@ -144,8 +144,8 @@ export const SERVICES = [
     "slug": "peptides",
     "lv": [
       "Peptīdi",
-      "Peptīdi ādas kopšanā Rīgā",
-      "Konsultācija pie Svetlanas Petrovas par peptīdus saturošiem līdzekļiem un individuālu ādas kopšanu.",
+      "Peptīdi ādas kopšanā",
+      "Kas ir peptīdi, kā var atšķirties peptīdus saturoši līdzekļi un ko ņemt vērā, izvēloties ādas kopšanu.",
       "Kas ir peptīdi?",
       "Peptīdi ir īsas aminoskābju ķēdes. Dažādiem peptīdiem un preparātiem ir atšķirīgas īpašības; nosaukums pats par sevi negarantē noteiktu rezultātu.",
       "Līdzekļa izvēle",
@@ -153,8 +153,8 @@ export const SERVICES = [
     ],
     "ru": [
       "Пептиды",
-      "Пептиды в косметологии в Риге",
-      "Консультация Светланы Петровой по пептидным средствам и индивидуальному уходу за кожей.",
+      "Пептиды в косметологии и уходе за кожей",
+      "Что такое пептиды, чем отличаются пептидные средства и что учитывать при выборе ухода за кожей.",
       "Что такое пептиды?",
       "Пептиды — короткие цепочки аминокислот. Разные пептиды и препараты имеют разные свойства; само название не гарантирует определённого результата.",
       "Выбор средства",
@@ -162,8 +162,8 @@ export const SERVICES = [
     ],
     "en": [
       "Peptides",
-      "Peptide skincare in Riga",
-      "Consultation with Svetlana Petrova about peptide-containing products and personalised skincare.",
+      "Peptides in skincare and aesthetics",
+      "What peptides are, how peptide-containing preparations differ and what to consider when choosing skincare.",
       "What are peptides?",
       "Peptides are short chains of amino acids. Different peptides and formulations have different properties; the name alone does not guarantee a particular outcome.",
       "Selecting a product",
@@ -178,30 +178,30 @@ export const SERVICES = [
     "slug": "exosomes",
     "lv": [
       "Eksosomas",
-      "Eksosomas kosmetoloģijā Rīgā",
-      "Konsultācija pie Svetlanas Petrovas par eksosomām un ādas kopšanas iespējām.",
+      "Eksosomas kosmetoloģijā: ko zinām?",
+      "Kas ir eksosomas, ko pēta estētiskajā medicīnā un kādi ir pašreizējo pierādījumu un drošības ierobežojumi.",
       "Kas ir eksosomas?",
       "Eksosomas ir sīkas ārpusšūnu vezikulas, kas piedalās saziņā starp šūnām. To izpēte estētiskajā medicīnā turpinās; dažādi produkti nav savstarpēji aizvietojami.",
       "Drošība un izvēle",
-      "Pirms jebkādas lietošanas jāprecizē produkta izcelsme, sastāvs, atļautais lietojums un piemērotība. Konsultācija nav solījums par injekciju veikšanu vai noteiktu rezultātu."
+      "Klīnisko pētījumu vēl ir maz. Jānoskaidro produkta izcelsme, sastāvs, paredzētais un atļautais lietojums. Šis materiāls nav aicinājums veikt injekcijas."
     ],
     "ru": [
       "Экзосомы",
-      "Экзосомы в косметологии в Риге",
-      "Консультация Светланы Петровой по экзосомам и вариантам ухода за кожей.",
+      "Экзосомы в косметологии: что известно?",
+      "Что такое экзосомы, что изучают в эстетической медицине и какие ограничения есть у доказательств и данных о безопасности.",
       "Что такое экзосомы?",
       "Экзосомы — небольшие внеклеточные везикулы, участвующие в межклеточной коммуникации. Их применение в эстетической медицине продолжает изучаться; разные продукты не взаимозаменяемы.",
       "Безопасность и выбор",
-      "До применения необходимо уточнить происхождение, состав, разрешённый способ использования и пригодность продукта. Консультация не является обещанием инъекций или конкретного результата."
+      "Клинических исследований пока мало. Важно уточнять происхождение, состав, назначение и разрешённое применение продукта. Этот материал не является приглашением на инъекции."
     ],
     "en": [
       "Exosomes",
-      "Exosomes in aesthetics in Riga",
-      "Consultation with Svetlana Petrova about exosomes and skincare options.",
+      "Exosomes in aesthetics: what is known?",
+      "What exosomes are, what researchers are studying in aesthetic medicine and the limits of current clinical and safety evidence.",
       "What are exosomes?",
       "Exosomes are small extracellular vesicles involved in cell-to-cell communication. Their aesthetic applications remain under investigation; different products are not interchangeable.",
       "Safety and selection",
-      "Before any use, clarify the product's origin, formulation, permitted use and suitability. A consultation is not a promise of injections or a particular outcome."
+      "Clinical studies remain limited. Product origin, formulation, intended and permitted use need clarification. This material is not an invitation to receive injections."
     ],
     "related": [
       "peptides",
@@ -210,7 +210,7 @@ export const SERVICES = [
   }
 ] satisfies readonly Service[]
 
-export const SERVICE_PATHS = SERVICES.map(service => '/services/' + service.slug)
+export const SERVICE_PATHS = SERVICES.map(service => '/guides/' + service.slug)
 export function findService(slug: string): Service | undefined {
   return SERVICES.find(service => service.slug === slug)
 }
