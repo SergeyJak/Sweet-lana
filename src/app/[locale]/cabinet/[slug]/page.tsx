@@ -1,3 +1,4 @@
+import ServiceLinks from '@/components/ServiceLinks'
 import ConsentMap from '@/components/ConsentMap'
 import { shareImageMetadata } from '@/lib/seo/share-image'
 import CabinetBookingBar from '@/components/CabinetBookingBar'
@@ -143,6 +144,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
             )}
             {isCenter && <p className="mt-5 text-base text-[#594a41]">{CENTER_INJECTIONS[locale]}</p>}
             <p className={`mt-5 text-sm ${isCenter ? "text-[#826e60]" : "text-[#7b6770]"}`}>{t.prices}</p>
+            <div className="mt-6"><ServiceLinks locale={locale} slugs={isCenter ? ['biorevitalization','polynucleotides'] : undefined}/></div>
           </section>
           <section className={`rounded-[2rem] border p-7 backdrop-blur-sm md:p-10 ${isCenter ? "border-[#d9c6b4] bg-[#fffaf3]/95 shadow-[0_14px_36px_rgba(91,61,45,0.07)]" : "border-[#f0dce4] bg-white/90"}`}>
             <h2 className="font-serif text-4xl !text-[#241e20]">{t.address}</h2>
