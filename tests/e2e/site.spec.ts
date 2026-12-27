@@ -343,3 +343,25 @@ for(const locale of ['lv','ru','en']) {
     }
   })
 }
+
+for (const locale of ['lv','ru','en']) {
+  test(locale+': service pages have working links, metadata and mobile layout',async({page,request})=>{
+    await page.addInitScript(()=>localStorage.setItem('sweet-perfect-analytics-consent-v1',JSON.stringify({choice:'essential',expires:Date.now()+60000})))
+    await page.goto('/'+locale)
+    const slugs=['facial-cleansing','biorevitalization','mesotherapy','polynucleotides','peptides','exosomes']
+    for (const slug of slugs) {
+      const path='/'+locale+'/services/'+slug
+      const link=page.locator('a[href="'+path+'"]').first()
+      await expect(link).toBeVisible()
+      await link.click()
+      await expect(page).toHaveURL(new RegExp(path+'$'))
+      await expect(page.getByRole('heading',{level:1})).toBeVisible()
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new RegExp(path+'$'))
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content','index, follow')
+      await expect(page.locator('article a[href*="wa.me/"]')).toBeVisible()
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth)+1)
+      await page.goto('/'+locale)
+    }
+    expect((await request.get('/'+locale+'/services/unknown')).status()).toBe(404)
+  })
+}
