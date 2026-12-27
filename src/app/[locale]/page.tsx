@@ -1,4 +1,5 @@
 import { entityJson } from '@/lib/seo/public-entities'
+import ServiceLinks from '@/components/ServiceLinks'
 import CurrentYear from '@/components/CurrentYear'
 import SiteHeader from '@/components/SiteHeader'
 import Image from 'next/image'
@@ -136,6 +137,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
 
+        <div className="mx-auto max-w-7xl px-5 py-6 md:px-10"><ServiceLinks locale={locale}/></div>
         <CreamCarousel locale={locale} />
         <section id="contact" className="relative mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-16">
           <div className="rounded-[2rem] border border-[#f0dce4] bg-white/95 p-6 shadow-[0_8px_35px_rgba(55,43,43,0.05)] backdrop-blur-sm sm:p-8 md:flex md:items-center md:justify-between md:gap-12 md:p-11">
