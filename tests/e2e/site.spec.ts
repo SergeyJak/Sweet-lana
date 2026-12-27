@@ -343,3 +343,30 @@ for(const locale of ['lv','ru','en']) {
     }
   })
 }
+
+for (const locale of ['lv','ru','en']) {
+  test(locale+': informational guides have working links, metadata and mobile layout',async({page,request})=>{
+    await page.addInitScript(()=>localStorage.setItem('sweet-perfect-analytics-consent-v1',JSON.stringify({choice:'essential',expires:Date.now()+60000})))
+    await page.goto('/'+locale)
+    const slugs=['facial-cleansing','biorevitalization','mesotherapy','polynucleotides','peptides','exosomes']
+    for (const slug of slugs) {
+      const path='/'+locale+'/guides/'+slug
+      const link=page.locator('a[href="'+path+'"]').first()
+      await expect(link).toBeVisible()
+      await link.click()
+      await expect(page).toHaveURL(new RegExp(path+'$'))
+      await expect(page.getByRole('heading',{level:1})).toBeVisible()
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new RegExp(path+'$'))
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content','index, follow')
+      await expect(page.locator('article a[href="https://wa.me/37126830682"]')).toBeVisible()
+      await expect(page.locator('article a[href*="/cabinet/"]')).toHaveCount(0)
+      for (const language of ['lv','ru','en']) {
+        await expect(page.locator('link[rel="alternate"][hreflang="'+language+'"]')).toHaveAttribute('href',new RegExp('/'+language+'/guides/'+slug+'$'))
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth)+1)
+      await page.goto('/'+locale)
+    }
+    expect((await request.get('/'+locale+'/guides/unknown')).status()).toBe(404)
+    expect((await request.get('/'+locale+'/services/biorevitalization')).status()).toBe(404)
+  })
+}

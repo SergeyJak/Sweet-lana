@@ -1,10 +1,11 @@
 import { adminDataDir, withAdminDb } from '@/lib/admin-db'
+import { SERVICE_PATHS } from '@/content/services'
 import { DEVICES } from '@/content/devices'
 import type { DatabaseSync } from 'node:sqlite'
 
 export const RETENTION_DAYS=90
 const dayMs=86400000
-const pages=new Set(['lv','ru','en'].flatMap(l=>['','/certificates','/gallery','/cabinet/imanta','/cabinet/center',...DEVICES.map(d=>'/cabinet/center/device/'+d.slug)].map(p=>'/'+l+p)))
+const pages=new Set(['lv','ru','en'].flatMap(l=>['','/certificates','/gallery','/cabinet/imanta','/cabinet/center',...DEVICES.map(d=>'/cabinet/center/device/'+d.slug),...SERVICE_PATHS].map(p=>'/'+l+p)))
 const sources=new Set(['direct','internal','google','bing','facebook','instagram','other'])
 const targets=new Set(['whatsapp','instagram','tel','maps','email'])
 const devices=new Set(['mobile','tablet','desktop'])

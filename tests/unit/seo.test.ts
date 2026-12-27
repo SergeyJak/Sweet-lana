@@ -1,3 +1,4 @@
+import { SERVICES } from '@/content/services'
 import { DEVICES } from '@/content/devices'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SITE_URL } from '@/lib/business'
@@ -58,12 +59,15 @@ describe('organic search visibility', () => {
   })
   it('includes home, both studios, certificates and device pages in all languages, without unfinished gallery URLs', () => {
     const urls = sitemap().map(item => item.url)
-    expect(urls).toHaveLength(3 * (4 + DEVICES.length))
+    expect(urls).toHaveLength(3 * (4 + DEVICES.length + SERVICES.length))
     for (const locale of ['lv', 'ru', 'en']) {
       expect(urls).toContain(`https://sweetperfect.lv/${locale}`)
       expect(urls).toContain(`https://sweetperfect.lv/${locale}/cabinet/imanta`)
       expect(urls).toContain(`https://sweetperfect.lv/${locale}/cabinet/center`)
       expect(urls).toContain(`https://sweetperfect.lv/${locale}/certificates`)
+      for (const service of SERVICES) {
+        expect(urls).toContain(`https://sweetperfect.lv/${locale}/guides/${service.slug}`)
+      }
       for (const device of DEVICES) {
         expect(urls).toContain(`https://sweetperfect.lv/${locale}/cabinet/center/device/${device.slug}`)
       }
